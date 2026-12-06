@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOANH CYBER PUNK ACADEMY — Hyper-Tech Portal</title>
+    
+    <!-- Bootstrap 5.3 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts : Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-obsidian: #050811;
+            --bg-surface: rgba(11, 17, 32, 0.78);
+            --bg-surface-solid: #0b1120;
+            --bg-input: rgba(6, 10, 20, 0.85);
+            --border-glass: rgba(56, 189, 248, 0.18);
+            --border-glow: rgba(0, 240, 255, 0.55);
+            --neon-cyan: #00f0ff;
+            --neon-purple: #a855f7;
+            --neon-emerald: #10b981;
+            --neon-amber: #f59e0b;
+            --text-pure: #f8fafc;
+            --text-muted-cyber: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--text-pure);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* =========================================================
+           CANVAS ARRIÈRE-PLAN HYPER-TECH 3D
+           ========================================================= */
+        #hypertech-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow-top {
+            position: fixed;
+            top: -180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 780px;
+            height: 360px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.14) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 75%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           NAVIGATION & GLASSMORPHISM SOMBRE (ZÉRO FOND BLANC)
+           ========================================================= */
+        .navbar-obsidian {
+            background: rgba(5, 8, 17, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 100;
+        }
+
+        .cyber-glass-panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-glass);
+            border-radius: 1.5rem;
+            box-shadow: 
+                0 25px 60px -15px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Liseré lumineux supérieur sur la carte */
+        .cyber-glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+            opacity: 0.85;
+        }
+
+        /* =========================================================
+           CHAMPS DE FORMULAIRE DARK OBSIDIAN
+           ========================================================= */
+        .input-obsidian {
+            background-color: var(--bg-input) !important;
+            border: 1.5px solid rgba(148, 163, 184, 0.22) !important;
+            color: var(--text-pure) !important;
+            border-radius: 0.9rem !important;
+            padding: 0.9rem 1.15rem !important;
+            font-size: 1rem;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .input-obsidian:focus {
+            background-color: rgba(8, 14, 28, 0.98) !important;
+            border-color: var(--neon-cyan) !important;
+            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.14), 0 0 20px rgba(0, 240, 255, 0.15) !important;
+            transform: translateY(-1px);
+        }
+
+        .input-obsidian::placeholder {
+            color: #64748b !important;
+        }
+
+        .input-group-obsidian .input-group-text {
+            background-color: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid rgba(148, 163, 184, 0.22);
+            border-right: none;
+            color: var(--neon-cyan);
+            border-radius: 0.9rem 0 0 0.9rem;
+        }
+
+        .input-group-obsidian .input-obsidian {
+            border-radius: 0 0.9rem 0.9rem 0 !important;
+        }
+
+        /* =========================================================
+           CARTES SÉLECTIONNABLES & MICRO-INTERACTIONS
+           ========================================================= */
+        .neo-choice-card {
+            background: rgba(8, 13, 26, 0.82);
+            border: 1.5px solid rgba(148, 163, 184, 0.18);
+            border-radius: 1.15rem;
+            padding: 1.35rem;
+            cursor: pointer;
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .neo-choice-card:hover {
+            border-color: rgba(0, 240, 255, 0.5);
+            background: rgba(13, 22, 42, 0.92);
+            transform: translateY(-3px) scale(1.008);
+            box-shadow: 0 12px 30px -10px rgba(0, 240, 255, 0.22);
+        }
+
+        .neo-choice-card.selected {
+            border-color: var(--neon-cyan);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.13) 0%, rgba(168, 85, 247, 0.11) 100%);
+            box-shadow: 0 0 28px rgba(0, 240, 255, 0.2), inset 0 0 18px rgba(0, 240, 255, 0.08);
+        }
+
+        .neo-choice-card .neo-check {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(148, 163, 184, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: transparent;
+            flex-shrink: 0;
+        }
+
+        .neo-choice-card.selected .neo-check {
+            background: linear-gradient(135deg, var(--neon-cyan), #3b82f6);
+            border-color: transparent;
+            color: #050811;
+            transform: scale(1.12);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.6);
+        }
+
+        /* Tags rapides réseaux sociaux */
+        .social-chip {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            color: var(--text-pure);
+            border-radius: 999px;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .social-chip:hover {
+            background: rgba(0, 240, 255, 0.16);
+            border-color: var(--neon-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 240, 255, 0.2);
+        }
+
+        /* =========================================================
+           BOUTONS ANIMÉS + EFFET ONDE DE CHOC (RIPPLE)
+           ========================================================= */
+        .btn-hyper-primary {
+            background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 50%, #a855f7 100%);
+            background-size: 200% 200%;
+            animation: gradientFlow 4s ease infinite;
+            color: #04070f;
+            font-weight: 700;
+            border: none;
+            border-radius: 0.9rem;
+            padding: 0.85rem 1.85rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+            box-shadow: 0 8px 25px -4px rgba(0, 240, 255, 0.35);
+        }
+
+        .btn-hyper-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px -2px rgba(0, 240, 255, 0.55);
+            color: #02040a;
+        }
+
+        .btn-hyper-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-hyper-ghost {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: var(--text-pure);
+            font-weight: 600;
+            border-radius: 0.9rem;
+            padding: 0.85rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .btn-hyper-ghost:hover {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: var(--neon-cyan);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.15);
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Onde de choc au clic */
+        .ripple-wave {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleExpand 0.6s linear;
+            background-color: rgba(255, 255, 255, 0.45);
+            pointer-events: none;
+        }
+
+        @keyframes rippleExpand {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* =========================================================
+           TRANSITIONS 3D & FLOU DIRECTIONNEL ENTRE FRAMES
+           ========================================================= */
+        .wizard-stage {
+            perspective: 1200px;
+        }
+
+        .wizard-frame {
+            display: none;
+            opacity: 0;
+            transform-style: preserve-3d;
+        }
+
+        .wizard-frame.active-forward {
+            display: block;
+            animation: hyperSlideForward 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .wizard-frame.active-backward {
+            display: block;
+            animation: hyperSlideBackward 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes hyperSlideForward {
+            0% {
+                opacity: 0;
+                filter: blur(8px);
+                transform: translateX(48px) rotateY(-6deg) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateX(0) rotateY(0deg) scale(1);
+            }
+        }
+
+        @keyframes hyperSlideBackward {
+            0% {
+                opacity: 0;
+                filter: blur(8px);
+                transform: translateX(-48px) rotateY(6deg) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateX(0) rotateY(0deg) scale(1);
+            }
+        }
+
+        /* Animation élastique sur les SVG de chaque frame */
+        .svg-hero-badge {
+            animation: svgPopElastic 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes svgPopElastic {
+            0% {
+                opacity: 0;
+                transform: scale(0.65) translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .svg-spin-slow {
+            transform-origin: center;
+            animation: spinSlow 14s linear infinite;
+        }
+
+        .svg-pulse-core {
+            transform-origin: center;
+            animation: pulseCore 2.6s ease-in-out infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseCore {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        /* =========================================================
+           BARRE DE PROGRESSION ÉNERGÉTIQUE
+           ========================================================= */
+        .energy-progress-track {
+            height: 8px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .energy-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), #3b82f6, var(--neon-purple));
+            border-radius: 999px;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.65);
+        }
+
+        .energy-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 35px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85));
+            animation: energyPulseBar 1.5s infinite;
+        }
+
+        @keyframes energyPulseBar {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        /* =========================================================
+           BANNIÈRE COOKIES & RGPD DARK GLASSMORPHISM
+           ========================================================= */
+        .cookie-dock {
+            position: fixed;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 2rem);
+            max-width: 980px;
+            background: rgba(8, 13, 26, 0.92);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 1.25rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 240, 255, 0.12);
+            z-index: 1050;
+            animation: slideUpDock 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUpDock {
+            from { opacity: 0; transform: translate(-50%, 30px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* =========================================================
+           TABLEAU & MODALES DARK OBSIDIAN (ZÉRO BLANC)
+           ========================================================= */
+        .modal-obsidian .modal-content {
+            background: #0b1120;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 1.35rem;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.95);
+            color: var(--text-pure);
+        }
+
+        .table-obsidian {
+            --bs-table-bg: transparent;
+            --bs-table-color: #cbd5e1;
+            --bs-table-border-color: rgba(148, 163, 184, 0.14);
+            --bs-table-hover-bg: rgba(0, 240, 255, 0.05);
+        }
+
+        .table-obsidian thead th {
+            background: rgba(5, 8, 17, 0.75);
+            color: var(--neon-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+            padding: 0.9rem 0.75rem;
+        }
+
+        .status-beacon {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--neon-emerald);
+            box-shadow: 0 0 12px var(--neon-emerald);
+            display: inline-block;
+            animation: pulseCore 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS ARRIÈRE-PLAN GRILLE 3D & PARTICULES LUMINEUSES -->
+    <canvas id="hypertech-canvas"></canvas>
+    <div class="ambient-glow-top"></div>
+
+    <!-- BARRE DE NAVIGATION -->
+    <nav class="navbar navbar-obsidian sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-3 text-decoration-none" href="#" onclick="goToFrame(0, true); return false;">
+                <!-- Logo SVG Cybernétique -->
+                <div class="d-flex align-items-center justify-content-center rounded-3 p-1.5" style="background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.35);">
+                    <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" stroke="#00f0ff" stroke-width="2" fill="rgba(0,240,255,0.08)"/>
+                        <path d="M11 13L18 25L25 13" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="18" cy="11" r="2.5" fill="#00f0ff"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display fw-bold text-white fs-5 tracking-tight">VOANH <span style="color: var(--neon-cyan);">CYBER PUNK</span></span>
+                    <span class="d-none d-sm-inline-block badge ms-2 font-mono-tech" style="background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); font-size: 0.68rem;">ACADEMY</span>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                <!-- Télémétrie réseau en temps réel -->
+                <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1.5 rounded-pill font-mono-tech small" style="background: rgba(11, 17, 32, 0.85); border: 1px solid rgba(56, 189, 248, 0.22); color: var(--text-muted-cyber);">
+                    <span class="status-beacon"></span>
+                    <span id="telemetry-pill">Synchronisation...</span>
+                </div>
+
+                <!-- Bouton discret Espace Admin -->
+                <button type="button" onclick="handleAdminButtonClick()" class="btn btn-sm btn-hyper-ghost d-flex align-items-center gap-2 py-2 px-3">
+                    <i class="bi bi-terminal-fill" style="color: var(--neon-cyan);"></i>
+                    <span id="admin-nav-text" class="small">Terminal Admin</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <main class="container my-auto py-4 py-md-5 position-relative" style="z-index: 10;">
+
+        <!-- =========================================================
+             PARCOURS WIZARD EN 7 FRAMES (ÉTAPES 0 À 7)
+             ========================================================= -->
+        <div id="wizard-section" class="row justify-content-center">
+            <div class="col-12 col-lg-8 col-xl-7 wizard-stage">
+
+                <!-- Barre de progression énergétique (Frames 1 à 6) -->
+                <div id="progress-hud" class="mb-4 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="font-mono-tech small fw-semibold" style="color: var(--neon-cyan);" id="progress-step-badge">MODULE 01 / 06</span>
+                        <span class="small fw-medium" style="color: var(--text-muted-cyber);" id="progress-step-name">Initialisation Identité</span>
+                    </div>
+                    <div class="energy-progress-track">
+                        <div id="progress-bar-fill" class="energy-progress-fill" style="width: 16.6%;"></div>
+                    </div>
+                </div>
+
+                <!-- Panneau Principal Dark Obsidian -->
+                <div class="cyber-glass-panel p-4 p-sm-5">
+
+                    <!-- =====================================================
+                         FRAME 0 : PORTAIL D'ACCUEIL HYPER-TECHNOLOGIE
+                         ===================================================== -->
+                    <div id="frame-0" class="wizard-frame active-forward text-center py-2">
+                        <!-- Illustration SVG Centrale Animée -->
+                        <div class="svg-hero-badge mb-4 d-inline-block">
+                            <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="60" cy="60" r="52" stroke="url(#gradCyanPurple)" stroke-width="1.5" stroke-dasharray="6 6" class="svg-spin-slow"/>
+                                <circle cx="60" cy="60" r="40" stroke="rgba(0,240,255,0.28)" stroke-width="1.5"/>
+                                <polygon points="60,22 92,41 92,79 60,98 28,79 28,41" fill="rgba(0,240,255,0.07)" stroke="#00f0ff" stroke-width="2" class="svg-pulse-core"/>
+                                <path d="M44 50L60 76L76 50" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="60" cy="40" r="4" fill="#a855f7"/>
+                                <defs>
+                                    <linearGradient id="gradCyanPurple" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#00f0ff"/>
+                                        <stop offset="1" stop-color="#a855f7"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="badge rounded-pill px-3 py-2 font-mono-tech" style="background: rgba(0, 240, 255, 0.1); color: var(--neon-cyan); border: 1px solid rgba(0, 240, 255, 0.3);">
+                                <i class="bi bi-cpu me-1"></i> SYSTÈME D'ADMISSION NEURAL • AJAX LOCALDB
+                            </span>
+                        </div>
+
+                        <h1 class="display-5 fw-bold text-white mb-3">
+                            VOANH <span style="background: linear-gradient(90deg, #00f0ff, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CYBER PUNK</span> ACADEMY
+                        </h1>
+
+                        <p class="fs-5 mb-4 mx-auto" style="color: var(--text-muted-cyber); max-width: 560px; line-height: 1.65;">
+                            Maîtrisez la monétisation digitale haute vélocité et l'écosystème open-source libre. Configurez votre profil membre en 6 étapes fluides.
+                        </p>
+
+                        <div class="row g-3 text-start mb-4">
+                            <div class="col-sm-6">
+                                <div class="p-3 rounded-4 h-100" style="background: rgba(8, 13, 26, 0.75); border: 1px solid rgba(0, 240, 255, 0.18);">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="fs-5">⚡</span>
+                                        <span class="fw-bold text-white">Interface Hyper-Fluide</span>
+                                    </div>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">Navigation assistée étape par étape avec validation instantanée.</p>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-3 rounded-4 h-100" style="background: rgba(8, 13, 26, 0.75); border: 1px solid rgba(168, 85, 247, 0.22);">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="fs-5">🛡️</span>
+                                        <span class="fw-bold text-white">Télémétrie & BDD Locale</span>
+                                    </div>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">Synchronisation asynchrone sécurisée directement dans votre navigateur.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="goToFrame(1)" class="btn btn-hyper-primary btn-lg px-5 py-3 d-inline-flex align-items-center gap-2">
+                            <span>Initialiser mon inscription</span>
+                            <i class="bi bi-arrow-right-circle-fill fs-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 1 : IDENTITÉ (MAIL, TÉLÉPHONE, MOT DE PASSE)
+                         ===================================================== -->
+                    <div id="frame-1" class="wizard-frame">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <!-- SVG Bouclier Biométrique -->
+                            <div class="svg-hero-badge flex-shrink-0 p-2 rounded-4" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.28);">
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                    <path d="M24 4L8 11V23C8 33.1 14.8 42.5 24 45C33.2 42.5 40 33.1 40 23V11L24 4Z" stroke="#00f0ff" stroke-width="2.2" fill="rgba(0,240,255,0.1)"/>
+                                    <circle cx="24" cy="21" r="4.5" stroke="#a855f7" stroke-width="2"/>
+                                    <path d="M16 33C16 28.6 19.6 26 24 26C28.4 26 32 28.6 32 33" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="h4 fw-bold text-white mb-1">Identité & Accès Sécurisé</h2>
+                                <p class="small mb-0" style="color: var(--text-muted-cyber);">Renseignez vos coordonnées et créez votre clé d'accès personnelle.</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="field-email" class="form-label fw-semibold text-white small">Votre adresse email <span style="color: var(--neon-cyan);">*</span></label>
+                            <div class="input-group input-group-obsidian">
+                                <span class="input-group-text"><i class="bi bi-envelope-at"></i></span>
+                                <input type="email" id="field-email" class="form-control input-obsidian" placeholder="neo@cyberpunk-academy.io" autocomplete="email">
+                            </div>
+                            <div id="err-email" class="small mt-1 d-none" style="color: #fb7185;"><i class="bi bi-exclamation-triangle me-1"></i>Veuillez entrer une adresse email valide.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="field-phone" class="form-label fw-semibold text-white small">Votre téléphone <span style="color: var(--neon-cyan);">*</span></label>
+                            <div class="input-group input-group-obsidian">
+                                <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                                <input type="tel" id="field-phone" class="form-control input-obsidian" placeholder="+33 6 12 34 56 78" autocomplete="tel">
+                            </div>
+                            <div id="err-phone" class="small mt-1 d-none" style="color: #fb7185;"><i class="bi bi-exclamation-triangle me-1"></i>Veuillez renseigner un numéro de téléphone valide.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="field-password" class="form-label fw-semibold text-white small mb-0">Choisissez un mot de passe <span style="color: var(--neon-cyan);">*</span></label>
+                                <span id="password-strength-label" class="font-mono-tech" style="font-size: 0.72rem; color: var(--text-muted-cyber);">Sécurité : En attente</span>
+                            </div>
+                            <div class="input-group input-group-obsidian">
+                                <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                                <input type="password" id="field-password" oninput="updatePasswordStrength(this.value)" class="form-control input-obsidian" placeholder="Minimum 6 caractères">
+                                <button type="button" onclick="togglePasswordEye('field-password', 'eye-1')" class="btn btn-hyper-ghost px-3" style="border-radius: 0 0.9rem 0.9rem 0; border-left: none;">
+                                    <i id="eye-1" class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <!-- Jauge de robustesse animée -->
+                            <div class="mt-2 rounded-pill overflow-hidden" style="height: 4px; background: rgba(255,255,255,0.08);">
+                                <div id="password-strength-bar" style="height: 100%; width: 0%; background: #ef4444; transition: all 0.3s ease;"></div>
+                            </div>
+                            <div id="err-password" class="small mt-1 d-none" style="color: #fb7185;"><i class="bi bi-exclamation-triangle me-1"></i>Le mot de passe doit comporter au moins 6 caractères.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <button type="button" onclick="goToFrame(0, true)" class="btn btn-hyper-ghost">
+                                <i class="bi bi-arrow-left me-1"></i> Accueil
+                            </button>
+                            <button type="button" onclick="validateStep(1)" class="btn btn-hyper-primary">
+                                Continuer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 2 : PARCOURS (CHOIX MULTIPLES POSSIBLES)
+                         ===================================================== -->
+                    <div id="frame-2" class="wizard-frame">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <!-- SVG Modules / Parcours -->
+                                <div class="svg-hero-badge flex-shrink-0 p-2 rounded-4" style="background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.35);">
+                                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                        <rect x="6" y="8" width="15" height="15" rx="3" stroke="#00f0ff" stroke-width="2.2" fill="rgba(0,240,255,0.12)"/>
+                                        <rect x="27" y="8" width="15" height="15" rx="3" stroke="#a855f7" stroke-width="2.2" fill="rgba(168,85,247,0.12)"/>
+                                        <rect x="6" y="27" width="15" height="15" rx="3" stroke="#a855f7" stroke-width="2.2"/>
+                                        <path d="M34.5 27V42M27 34.5H42" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 class="h4 fw-bold text-white mb-1">Sélection de vos Formations</h2>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">Cochez un seul cursus ou combinez les deux (choix multiples possibles).</p>
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill font-mono-tech px-3 py-1.5" style="background: rgba(0, 240, 255, 0.12); color: var(--neon-cyan); border: 1px solid rgba(0, 240, 255, 0.3);">
+                                MULTI-CHOIX
+                            </span>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            <!-- Carte 1 : Monétisation Équipe Chinoise -->
+                            <div class="neo-choice-card" onclick="toggleCourseSelection(this, 'Formation Monétisation (Équipe Chinoise)')">
+                                <div class="d-flex align-items-start justify-content-between gap-3">
+                                    <div class="d-flex gap-3">
+                                        <div class="fs-2 flex-shrink-0">🐉</div>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="badge font-mono-tech" style="background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);">CROISSANCE & BUSINESS</span>
+                                            </div>
+                                            <h3 class="h5 fw-bold text-white mb-1">Formation Monétisation (Équipe Chinoise)</h3>
+                                            <p class="small mb-0" style="color: var(--text-muted-cyber);">
+                                                Stratégies exclusives d'acquisition rapide, e-commerce haute vélocité, tunnels de conversion et automatisation des revenus.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="neo-check mt-1"><i class="bi bi-check-lg fw-bold"></i></div>
+                                </div>
+                            </div>
+
+                            <!-- Carte 2 : Cyber Punk Open Source -->
+                            <div class="neo-choice-card" onclick="toggleCourseSelection(this, 'Formation Cyber Punk Open Source, Gratuité et Partage')">
+                                <div class="d-flex align-items-start justify-content-between gap-3">
+                                    <div class="d-flex gap-3">
+                                        <div class="fs-2 flex-shrink-0">🌐</div>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="badge font-mono-tech" style="background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">LIBRE & SOUVERAINETÉ</span>
+                                            </div>
+                                            <h3 class="h5 fw-bold text-white mb-1">Formation Cyber Punk Open Source, Gratuité et Partage</h3>
+                                            <p class="small mb-0" style="color: var(--text-muted-cyber);">
+                                                Architecture logicielle ouverte, intelligence artificielle locale, outils 100% gratuits et entraide communautaire sans barrière.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="neo-check mt-1"><i class="bi bi-check-lg fw-bold"></i></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="err-courses" class="small mb-3 d-none" style="color: #fb7185;">
+                            <i class="bi bi-exclamation-triangle me-1"></i> Veuillez sélectionner au moins une formation pour poursuivre.
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <button type="button" onclick="goToFrame(1, true)" class="btn btn-hyper-ghost">
+                                <i class="bi bi-arrow-left me-1"></i> Précédent
+                            </button>
+                            <button type="button" onclick="validateStep(2)" class="btn btn-hyper-primary">
+                                Continuer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 3 : ÉCOSYSTÈME WEB & RÉSEAUX SOCIAUX
+                         ===================================================== -->
+                    <div id="frame-3" class="wizard-frame">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <!-- SVG Globe Réseau -->
+                            <div class="svg-hero-badge flex-shrink-0 p-2 rounded-4" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.28);">
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                    <circle cx="24" cy="24" r="17" stroke="#00f0ff" stroke-width="2" fill="rgba(0,240,255,0.06)"/>
+                                    <ellipse cx="24" cy="24" rx="8" ry="17" stroke="#a855f7" stroke-width="1.8"/>
+                                    <path d="M7 24H41M10 15H38M10 33H38" stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.75"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="h4 fw-bold text-white mb-1">Écosystème Web & Réseaux Sociaux</h2>
+                                <p class="small mb-0" style="color: var(--text-muted-cyber);">Avez-vous un site web ou des réseaux sociaux ? Indiquez vos liens.</p>
+                            </div>
+                        </div>
+
+                        <!-- Tags rapides cliquables -->
+                        <div class="mb-3">
+                            <div class="small mb-2" style="color: var(--text-muted-cyber);">Ajout rapide de plateforme :</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="social-chip" onclick="appendSocialPrefix('Site Web : https://')"><span>🌍</span> Site Web</button>
+                                <button type="button" class="social-chip" onclick="appendSocialPrefix('TikTok : @')"><span>🎵</span> TikTok</button>
+                                <button type="button" class="social-chip" onclick="appendSocialPrefix('YouTube : @')"><span>▶️</span> YouTube</button>
+                                <button type="button" class="social-chip" onclick="appendSocialPrefix('X (Twitter) : @')"><span>𝕏</span> X / Twitter</button>
+                                <button type="button" class="social-chip" onclick="appendSocialPrefix('Instagram : @')"><span>📸</span> Instagram</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="field-socials" class="form-label fw-semibold text-white small">Vos liens web et réseaux sociaux (champ multiligne)</label>
+                            <textarea id="field-socials" rows="4" class="form-control input-obsidian" placeholder="Collez vos URLs ou pseudos sur plusieurs lignes... (ou laissez vide si vous n'en avez pas encore)"></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <button type="button" onclick="goToFrame(2, true)" class="btn btn-hyper-ghost">
+                                <i class="bi bi-arrow-left me-1"></i> Précédent
+                            </button>
+                            <button type="button" onclick="goToFrame(4)" class="btn btn-hyper-primary">
+                                Continuer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 4 : DÉPÔT GITHUB
+                         ===================================================== -->
+                    <div id="frame-4" class="wizard-frame">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <!-- SVG Branche / Code GitHub -->
+                            <div class="svg-hero-badge flex-shrink-0 p-2 rounded-4" style="background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.35);">
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                    <circle cx="15" cy="12" r="4" stroke="#00f0ff" stroke-width="2.2" fill="rgba(0,240,255,0.15)"/>
+                                    <circle cx="15" cy="36" r="4" stroke="#00f0ff" stroke-width="2.2" fill="rgba(0,240,255,0.15)"/>
+                                    <circle cx="34" cy="20" r="4" stroke="#a855f7" stroke-width="2.2" fill="rgba(168,85,247,0.15)"/>
+                                    <path d="M15 16V32M15 24C22 24 34 24 34 24" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="h4 fw-bold text-white mb-1">Avez-vous un compte GitHub ?</h2>
+                                <p class="small mb-0" style="color: var(--text-muted-cyber);">Partagez votre profil ou dépôt open-source si vous en possédez un.</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="field-github" class="form-label fw-semibold text-white small">Lien ou identifiant GitHub</label>
+                            <div class="input-group input-group-obsidian">
+                                <span class="input-group-text"><i class="bi bi-github"></i></span>
+                                <input type="text" id="field-github" class="form-control input-obsidian" placeholder="https://github.com/votre-identifiant (ou 'Aucun')">
+                            </div>
+                            <div class="mt-2 d-flex gap-2">
+                                <button type="button" class="social-chip" onclick="document.getElementById('field-github').value='https://github.com/'; document.getElementById('field-github').focus();">
+                                    <i class="bi bi-link-45deg"></i> Pré-remplir https://github.com/
+                                </button>
+                                <button type="button" class="social-chip" onclick="document.getElementById('field-github').value='Pas encore de compte GitHub';">
+                                    <span>🚀</span> Je n'en ai pas encore
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <button type="button" onclick="goToFrame(3, true)" class="btn btn-hyper-ghost">
+                                <i class="bi bi-arrow-left me-1"></i> Précédent
+                            </button>
+                            <button type="button" onclick="goToFrame(5)" class="btn btn-hyper-primary">
+                                Continuer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 5 : NIVEAU TECHNIQUE (4 CHOIX)
+                         ===================================================== -->
+                    <div id="frame-5" class="wizard-frame">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <!-- SVG Jauge d'Énergie -->
+                            <div class="svg-hero-badge flex-shrink-0 p-2 rounded-4" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);">
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                    <rect x="8" y="28" width="6" height="12" rx="2" fill="#00f0ff"/>
+                                    <rect x="17" y="22" width="6" height="18" rx="2" fill="#3b82f6"/>
+                                    <rect x="26" y="15" width="6" height="25" rx="2" fill="#a855f7"/>
+                                    <rect x="35" y="8" width="6" height="32" rx="2" fill="#10b981"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="h4 fw-bold text-white mb-1">Votre Niveau Actuel</h2>
+                                <p class="small mb-0" style="color: var(--text-muted-cyber);">Nous calibrons l'accompagnement selon votre expérience réelle.</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <div class="neo-choice-card selected h-100" onclick="selectSkillLevel(this, '100% Débutant')">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fs-4">🌱</span>
+                                        <div class="neo-check"><i class="bi bi-check-lg fw-bold"></i></div>
+                                    </div>
+                                    <h3 class="h6 fw-bold text-white mb-1">100% Débutant</h3>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">Je démarre de zéro et je souhaite être guidé étape par étape.</p>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="neo-choice-card h-100" onclick="selectSkillLevel(this, 'Amateur')">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fs-4">⚡</span>
+                                        <div class="neo-check"><i class="bi bi-check-lg fw-bold"></i></div>
+                                    </div>
+                                    <h3 class="h6 fw-bold text-white mb-1">Amateur</h3>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">J'ai déjà exploré des outils numériques et réalisé mes premiers tests.</p>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="neo-choice-card h-100" onclick="selectSkillLevel(this, 'Confirmé')">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fs-4">🚀</span>
+                                        <div class="neo-check"><i class="bi bi-check-lg fw-bold"></i></div>
+                                    </div>
+                                    <h3 class="h6 fw-bold text-white mb-1">Confirmé</h3>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">Je maîtrise déjà le web/code et je veux accélérer mes résultats.</p>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="neo-choice-card h-100" onclick="selectSkillLevel(this, 'Pro')">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fs-4">👑</span>
+                                        <div class="neo-check"><i class="bi bi-check-lg fw-bold"></i></div>
+                                    </div>
+                                    <h3 class="h6 fw-bold text-white mb-1">Pro</h3>
+                                    <p class="small mb-0" style="color: var(--text-muted-cyber);">Expert ou entrepreneur cherchant des architectures de pointe.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <button type="button" onclick="goToFrame(4, true)" class="btn btn-hyper-ghost">
+                                <i class="bi bi-arrow-left me-1"></i> Précédent
+                            </button>
+                            <button type="button" onclick="goToFrame(6)" class="btn btn-hyper-primary">
+                                Continuer <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 6 : QUESTION IMPORTANTE — VOTRE BUT ULTIME
+                         ===================================================== -->
+                    <div id="frame-6" class="wizard-frame">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <!-- SVG Cible / Noyau Énergétique -->
+                            <div class="svg-hero-badge flex-shrink-0 p-2 rounded-4" style="background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.35);">
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                    <circle cx="24" cy="24" r="18" stroke="#00f0ff" stroke-width="2" stroke-dasharray="4 4" class="svg-spin-slow"/>
+                                    <circle cx="24" cy="24" r="11" stroke="#a855f7" stroke-width="2"/>
+                                    <circle cx="24" cy="24" r="4.5" fill="#00f0ff" class="svg-pulse-core"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="badge font-mono-tech mb-1" style="background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4);">QUESTION IMPORTANTE</span>
+                                <h2 class="h4 fw-bold text-white mb-0">Votre But Ultime</h2>
+                            </div>
+                        </div>
+
+                        <div class="p-3 p-sm-4 rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(0, 240, 255, 0.11) 0%, rgba(168, 85, 247, 0.14) 100%); border: 1px solid rgba(0, 240, 255, 0.32);">
+                            <p class="fw-semibold text-white mb-0 fs-5" style="line-height: 1.5;">
+                                « Nous allons réaliser votre volonté, mais nous devons savoir quel est votre but ultime, ce que vous voulez faire et réussir ? »
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="field-goal" class="form-label fw-semibold text-white small">Exprimez votre vision et vos objectifs <span style="color: var(--neon-cyan);">*</span></label>
+                            <textarea id="field-goal" rows="5" class="form-control input-obsidian" placeholder="Décrivez précisément ce que vous voulez accomplir, créer ou réussir avec VOANH CYBER PUNK ACADEMY..."></textarea>
+                            <div id="err-goal" class="small mt-1 d-none" style="color: #fb7185;"><i class="bi bi-exclamation-triangle me-1"></i>Veuillez décrire votre but ultime avant de finaliser.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <button type="button" onclick="goToFrame(5, true)" class="btn btn-hyper-ghost">
+                                <i class="bi bi-arrow-left me-1"></i> Précédent
+                            </button>
+                            <button type="button" onclick="submitRegistrationAjax()" id="btn-final-submit" class="btn btn-hyper-primary px-4 d-flex align-items-center gap-2">
+                                <span id="ajax-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                <span id="ajax-btn-label">Transmettre & Enregistrer</span>
+                                <i id="ajax-btn-icon" class="bi bi-send-check-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- =====================================================
+                         FRAME 7 : CONFIRMATION HUD & RÉCAPITULATIF
+                         ===================================================== -->
+                    <div id="frame-7" class="wizard-frame text-center py-2">
+                        <div class="svg-hero-badge d-inline-block mb-3">
+                            <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+                                <circle cx="42" cy="42" r="38" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-width="2.5"/>
+                                <path d="M26 43L37 54L59 31" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="h3 fw-bold text-white mb-2">Transmission AJAX Réussie !</h2>
+                        <p class="mb-4" style="color: var(--text-muted-cyber);">
+                            Votre profil a été enregistré avec succès dans la base de données locale du navigateur.
+                        </p>
+
+                        <!-- Carte Récapitulatif HUD -->
+                        <div class="text-start p-4 rounded-4 mb-4" style="background: rgba(5, 8, 17, 0.85); border: 1px solid rgba(0, 240, 255, 0.25);">
+                            <div class="d-flex justify-content-between align-items-center pb-2 mb-3" style="border-bottom: 1px solid rgba(148, 163, 184, 0.15);">
+                                <span class="font-mono-tech small" style="color: var(--text-muted-cyber);">IDENTIFIANT DOSSIER</span>
+                                <span id="hud-recap-id" class="font-mono-tech fw-bold" style="color: var(--neon-cyan);">---</span>
+                            </div>
+                            <div class="row g-2 small">
+                                <div class="col-sm-4" style="color: var(--text-muted-cyber);">Email :</div>
+                                <div class="col-sm-8 text-white fw-semibold" id="hud-recap-email">---</div>
+
+                                <div class="col-sm-4" style="color: var(--text-muted-cyber);">Téléphone :</div>
+                                <div class="col-sm-8 text-white fw-semibold" id="hud-recap-phone">---</div>
+
+                                <div class="col-sm-4" style="color: var(--text-muted-cyber);">Parcours :</div>
+                                <div class="col-sm-8 fw-semibold" style="color: var(--neon-cyan);" id="hud-recap-courses">---</div>
+
+                                <div class="col-sm-4" style="color: var(--text-muted-cyber);">Niveau :</div>
+                                <div class="col-sm-8 text-white fw-semibold" id="hud-recap-level">---</div>
+
+                                <div class="col-sm-4" style="color: var(--text-muted-cyber);">Télémétrie IP / Ville :</div>
+                                <div class="col-sm-8 font-mono-tech" style="color: #34d399;" id="hud-recap-geo">---</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-3">
+                            <button type="button" onclick="resetWizardToHome()" class="btn btn-hyper-primary px-4">
+                                <i class="bi bi-arrow-repeat me-1"></i> Nouvelle inscription
+                            </button>
+                            <button type="button" onclick="handleAdminButtonClick()" class="btn btn-hyper-ghost px-4">
+                                <i class="bi bi-database-fill-gear me-1" style="color: var(--neon-cyan);"></i> Ouvrir Terminal Admin
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             SECTION TERMINAL ADMINISTRATEUR (PROTÉGÉ PAR Rezareza613!)
+             ========================================================= -->
+        <div id="admin-section" class="d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <div class="font-mono-tech small mb-1" style="color: var(--neon-cyan);">
+                        <i class="bi bi-shield-fill-check me-1"></i> ACCÈS ADMINISTRATEUR DÉVERROUILLÉ
+                    </div>
+                    <h1 class="h3 fw-bold text-white mb-0">Terminal Base de Données Locale</h1>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" onclick="exportBddJson()" class="btn btn-sm btn-hyper-ghost">
+                        <i class="bi bi-filetype-json me-1" style="color: var(--neon-cyan);"></i> Export JSON
+                    </button>
+                    <button type="button" onclick="exportBddCsv()" class="btn btn-sm btn-hyper-ghost">
+                        <i class="bi bi-filetype-csv me-1" style="color: #34d399;"></i> Export CSV
+                    </button>
+                    <button type="button" onclick="openPurgeModal()" class="btn btn-sm btn-outline-danger rounded-3">
+                        <i class="bi bi-trash3-fill me-1"></i> Purger BDD
+                    </button>
+                    <button type="button" onclick="exitAdminMode()" class="btn btn-sm btn-danger rounded-3">
+                        <i class="bi bi-box-arrow-right me-1"></i> Fermer Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicateurs Clés -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="cyber-glass-panel p-3 p-sm-4 h-100">
+                        <div class="small mb-1" style="color: var(--text-muted-cyber);">Membres Enregistrés</div>
+                        <div class="h2 fw-bold text-white mb-0" id="kpi-members">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="cyber-glass-panel p-3 p-sm-4 h-100">
+                        <div class="small mb-1" style="color: var(--text-muted-cyber);">Visites Totales</div>
+                        <div class="h2 fw-bold mb-0" style="color: var(--neon-cyan);" id="kpi-visits">1</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="cyber-glass-panel p-3 p-sm-4 h-100">
+                        <div class="small mb-1" style="color: var(--text-muted-cyber);">Géolocalisation Active</div>
+                        <div class="h6 fw-bold text-white mb-1 text-truncate" id="kpi-city">---</div>
+                        <div class="font-mono-tech small text-truncate" style="color: #34d399;" id="kpi-ip">---</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="cyber-glass-panel p-3 p-sm-4 h-100">
+                        <div class="small mb-1" style="color: var(--text-muted-cyber);">Parcours Dominant</div>
+                        <div class="small fw-bold mb-0" style="color: #d8b4fe;" id="kpi-top-course">En attente</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recherche & Tableau des Dossiers -->
+            <div class="cyber-glass-panel p-3 p-sm-4">
+                <div class="row g-3 align-items-center justify-content-between mb-3">
+                    <div class="col-md-6">
+                        <h2 class="h5 fw-bold text-white mb-0">Dossiers & Journaux Télémétrie</h2>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="input-group input-group-obsidian">
+                            <span class="input-group-text py-2"><i class="bi bi-search"></i></span>
+                            <input type="text" id="admin-search-input" oninput="renderAdminTable()" class="form-control input-obsidian py-2" placeholder="Filtrer par email, ville, IP, niveau...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-obsidian table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID & Horodatage</th>
+                                <th>Contact</th>
+                                <th>Formations</th>
+                                <th>Niveau</th>
+                                <th>Web & GitHub</th>
+                                <th>IP / Ville / FAI</th>
+                                <th class="text-center">Visite</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody">
+                            <!-- Contenu généré dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="py-3 mt-auto position-relative" style="z-index: 10; border-top: 1px solid rgba(56, 189, 248, 0.14); background: rgba(5, 8, 17, 0.75);">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small" style="color: var(--text-muted-cyber);">
+            <div>© 2026 <span class="text-white fw-semibold">VOANH CYBER PUNK ACADEMY</span></div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="#" onclick="openRgpdModal(); return false;" class="text-decoration-none" style="color: var(--neon-cyan);">Cookies & RGPD</a>
+                <span>•</span>
+                <span class="font-mono-tech">HYPER-TECH ENGINE v3.0</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         BANNIÈRE COOKIES & RGPD DARK GLASSMORPHISM
+         ========================================================= -->
+    <div id="cookie-dock" class="cookie-dock p-3 p-sm-4 d-none">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div>
+                <h3 class="h6 fw-bold text-white mb-1">
+                    <i class="bi bi-shield-lock-fill me-1" style="color: var(--neon-cyan);"></i> Protection des Données & Télémétrie RGPD
+                </h3>
+                <p class="small mb-0" style="color: var(--text-muted-cyber);">
+                    Ce portail utilise la base locale de votre navigateur et une télémétrie réseau libre (adresse IP, ville, compteur de visites) pour traiter votre admission.
+                    <a href="#" onclick="openRgpdModal(); return false;" class="text-decoration-underline ms-1" style="color: var(--neon-cyan);">Consulter la charte RGPD</a>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                <button type="button" onclick="saveRgpdConsent('Essentiels uniquement')" class="btn btn-sm btn-hyper-ghost py-2 px-3">
+                    Refuser optionnels
+                </button>
+                <button type="button" onclick="saveRgpdConsent('Acceptation complète')" class="btn btn-sm btn-hyper-primary py-2 px-3">
+                    Accepter & Continuer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE 1 : CONNEXION ADMIN (Rezareza613!)
+         ========================================================= -->
+    <div class="modal fade modal-obsidian" id="modalAdminAuth" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.15);">
+                    <h5 class="modal-title fw-bold text-white">
+                        <i class="bi bi-terminal-fill me-2" style="color: var(--neon-cyan);"></i>Authentification Terminal Admin
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form onsubmit="verifyAdminPassword(event)">
+                    <div class="modal-body p-4">
+                        <p class="small mb-3" style="color: var(--text-muted-cyber);">
+                            Accès restreint à l'administration de la base de données VOANH CYBER PUNK ACADEMY.
+                        </p>
+                        <label for="admin-pwd-field" class="form-label small fw-semibold text-white">Mot de passe administrateur</label>
+                        <div class="input-group input-group-obsidian">
+                            <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                            <input type="password" id="admin-pwd-field" class="form-control input-obsidian" placeholder="••••••••••••" required>
+                            <button type="button" onclick="togglePasswordEye('admin-pwd-field', 'eye-admin')" class="btn btn-hyper-ghost px-3" style="border-radius: 0 0.9rem 0.9rem 0; border-left: none;">
+                                <i id="eye-admin" class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div id="admin-auth-error" class="small mt-3 p-2 rounded-3 d-none" style="background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af;">
+                            <i class="bi bi-x-octagon-fill me-1"></i> Mot de passe administrateur invalide.
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid rgba(148, 163, 184, 0.15);">
+                        <button type="button" class="btn btn-sm btn-hyper-ghost" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-sm btn-hyper-primary px-4">Déverrouiller le Terminal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE 2 : FICHE DÉTAILLÉE D'UN MEMBRE
+         ========================================================= -->
+    <div class="modal fade modal-obsidian" id="modalMemberDetails" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.15);">
+                    <h5 class="modal-title fw-bold text-white">
+                        <i class="bi bi-person-vcard-fill me-2" style="color: var(--neon-cyan);"></i>Dossier Complet du Candidat
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-4" id="member-details-content">
+                    <!-- Injecté dynamiquement -->
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(148, 163, 184, 0.15);">
+                    <button type="button" class="btn btn-sm btn-hyper-ghost" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE 3 : PURGE DE LA BASE DE DONNÉES
+         ========================================================= -->
+    <div class="modal fade modal-obsidian" id="modalPurgeConfirm" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-color: rgba(244, 63, 94, 0.45);">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.15);">
+                    <h5 class="modal-title fw-bold text-danger">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Purger la Base de Données
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-4" style="color: var(--text-muted-cyber);">
+                    Confirmez-vous la suppression définitive de tous les enregistrements stockés dans la base locale du navigateur ?
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(148, 163, 184, 0.15);">
+                    <button type="button" class="btn btn-sm btn-hyper-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" onclick="confirmPurgeBdd()" class="btn btn-sm btn-danger px-4">Supprimer tout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE 4 : CHARTE RGPD & COOKIES
+         ========================================================= -->
+    <div class="modal fade modal-obsidian" id="modalRgpdInfo" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(148, 163, 184, 0.15);">
+                    <h5 class="modal-title fw-bold text-white">
+                        <i class="bi bi-shield-check me-2" style="color: var(--neon-cyan);"></i>Charte RGPD, Cookies & Télémétrie
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body p-4 small" style="color: var(--text-muted-cyber); line-height: 1.7;">
+                    <h6 class="text-white fw-bold">1. Architecture AJAX & Stockage Local</h6>
+                    <p>Vos informations d'admission sont transmises de manière asynchrone et conservées dans le stockage local sécurisé de votre navigateur (<code>localStorage</code>).</p>
+                    <h6 class="text-white fw-bold">2. Télémétrie Réseau via CDN Ouvert</h6>
+                    <p>Afin d'assurer la traçabilité des sessions, l'application collecte l'adresse IP publique, la ville, la région, le pays, le fournisseur d'accès (FAI), l'horodatage précis ainsi que le compteur de visites via des endpoints publics libres (<code>ipapi.co</code> / <code>ipwho.is</code>).</p>
+                    <h6 class="text-white fw-bold">3. Vos Droits d'Accès et d'Effacement</h6>
+                    <p class="mb-0">Vous disposez d'un droit total d'exportation (JSON/CSV) et de suppression immédiate de vos données via le terminal d'administration.</p>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(148, 163, 184, 0.15);">
+                    <button type="button" onclick="saveRgpdConsent('Essentiels uniquement')" class="btn btn-sm btn-hyper-ghost" data-bs-dismiss="modal">Refuser optionnels</button>
+                    <button type="button" onclick="saveRgpdConsent('Acceptation complète')" class="btn btn-sm btn-hyper-primary" data-bs-dismiss="modal">Accepter & Continuer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* =========================================================================
+           1. MOTEUR GRAPHIQUE CANVAS 3D : GRILLE CYBERNÉTIQUE & PARTICULES
+           ========================================================================= */
+        (function initHyperTechCanvas() {
+            const canvas = document.getElementById('hypertech-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+            let gridOffset = 0;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Création des particules lumineuses flottantes
+            const particleCount = Math.min(55, Math.floor(window.innerWidth / 25));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    radius: Math.random() * 1.8 + 0.6,
+                    color: Math.random() > 0.4 ? 'rgba(0, 240, 255, 0.55)' : 'rgba(168, 85, 247, 0.55)'
+                });
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Grille cybernétique en perspective subtile dans le bas de l'écran
+                const horizon = height * 0.58;
+                ctx.strokeStyle = 'rgba(0, 240, 255, 0.06)';
+                ctx.lineWidth = 1;
+
+                // Lignes horizontales défilantes
+                gridOffset = (gridOffset + 0.35) % 40;
+                for (let y = horizon; y < height; y += 36) {
+                    const progress = (y - horizon) / (height - horizon);
+                    const yPos = y + gridOffset * progress;
+                    if (yPos < height) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, yPos);
+                        ctx.lineTo(width, yPos);
+                        ctx.stroke();
+                    }
+                }
+
+                // Lignes verticales fuyantes
+                const centerX = width / 2;
+                for (let i = -12; i <= 12; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + i * 45, horizon);
+                    ctx.lineTo(centerX + i * 190, height);
+                    ctx.stroke();
+                }
+
+                // Particules & connexions neurales
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+
+                    // Lignes entre particules proches
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(0, 240, 255, ${0.12 * (1 - dist / 130)})`;
+                            ctx.lineWidth = 0.7;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(render);
+            }
+            render();
+        })();
+
+        /* =========================================================================
+           2. EFFET ONDE DE CHOC (RIPPLE) SUR LES BOUTONS
+           ========================================================================= */
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.btn-hyper-primary, .btn-hyper-ghost');
+            if (!btn) return;
+            const rect = btn.getBoundingClientRect();
+            const circle = document.createElement('span');
+            const diameter = Math.max(rect.width, rect.height);
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+            circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+            circle.classList.add('ripple-wave');
+            const oldRipple = btn.querySelector('.ripple-wave');
+            if (oldRipple) oldRipple.remove();
+            btn.appendChild(circle);
+        });
+
+        /* =========================================================================
+           3. ÉTAT DE L'APPLICATION & CONSTANTES
+           ========================================================================= */
+        const ADMIN_SECRET_PASS = 'Rezareza613!';
+        const DB_KEYS = {
+            MEMBERS: 'voanh_hyper_members_v3',
+            VISITS: 'voanh_hyper_visits_v3',
+            RGPD: 'voanh_hyper_rgpd_v3'
+        };
+
+        let activeFrame = 0;
+        let isAdminLoggedIn = false;
+
+        const admissionDraft = {
+            email: '',
+            phone: '',
+            password: '',
+            courses: [],
+            socials: '',
+            github: '',
+            level: '100% Débutant',
+            goal: ''
+        };
+
+        let liveTelemetry = {
+            ip: 'Non détectée',
+            city: 'Inconnue',
+            region: '',
+            country: '',
+            isp: 'Inconnu',
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+            screen: `${window.screen.width}x${window.screen.height}`,
+            browser: navigator.userAgent,
+            visitCount: 1,
+            lastVisit: new Date().toLocaleString('fr-FR')
+        };
+
+        /* =========================================================================
+           4. TÉLÉMÉTRIE RÉSEAU LIBRE & COMPTEUR DE VISITES
+           ========================================================================= */
+        async function fetchTelemetrySilently() {
+            const visits = parseInt(localStorage.getItem(DB_KEYS.VISITS) || '0', 10) + 1;
+            localStorage.setItem(DB_KEYS.VISITS, visits.toString());
+            liveTelemetry.visitCount = visits;
+            liveTelemetry.lastVisit = new Date().toLocaleString('fr-FR');
+
+            const pill = document.getElementById('telemetry-pill');
+
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                if (res.ok) {
+                    const d = await res.json();
+                    if (d && d.ip) {
+                        liveTelemetry.ip = d.ip;
+                        liveTelemetry.city = d.city || 'Inconnue';
+                        liveTelemetry.region = d.region || '';
+                        liveTelemetry.country = d.country_code || d.country_name || '';
+                        liveTelemetry.isp = d.org || 'Inconnu';
+                        pill.textContent = `${liveTelemetry.city} • ${liveTelemetry.ip}`;
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            try {
+                const res2 = await fetch('https://ipwho.is/');
+                if (res2.ok) {
+                    const d2 = await res2.json();
+                    if (d2 && d2.ip) {
+                        liveTelemetry.ip = d2.ip;
+                        liveTelemetry.city = d2.city || 'Inconnue';
+                        liveTelemetry.region = d2.region || '';
+                        liveTelemetry.country = d2.country_code || d2.country || '';
+                        liveTelemetry.isp = d2.connection?.isp || 'Inconnu';
+                        pill.textContent = `${liveTelemetry.city} • ${liveTelemetry.ip}`;
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            pill.textContent = `Session #${visits} • Localhost`;
+        }
+
+        /* =========================================================================
+           5. NAVIGATION WIZARD 7 FRAMES & ANIMATIONS 3D
+           ========================================================================= */
+        const moduleNames = {
+            1: 'Identité & Sécurité',
+            2: 'Choix des Formations',
+            3: 'Écosystème Web & Réseaux',
+            4: 'Dépôt GitHub',
+            5: 'Niveau Technique',
+            6: 'Vision & But Ultime'
+        };
+
+        function goToFrame(stepIndex, backward = false) {
+            document.querySelectorAll('.wizard-frame').forEach(el => {
+                el.classList.remove('active-forward', 'active-backward');
+            });
+
+            const target = document.getElementById(`frame-${stepIndex}`);
+            if (target) {
+                target.classList.add(backward ? 'active-backward' : 'active-forward');
+            }
+
+            activeFrame = stepIndex;
+
+            const hud = document.getElementById('progress-hud');
+            if (stepIndex >= 1 && stepIndex <= 6) {
+                hud.classList.remove('d-none');
+                document.getElementById('progress-step-badge').textContent = `MODULE 0${stepIndex} / 06`;
+                document.getElementById('progress-step-name').textContent = moduleNames[stepIndex] || '';
+                document.getElementById('progress-bar-fill').style.width = `${(stepIndex / 6) * 100}%`;
+            } else {
+                hud.classList.add('d-none');
+            }
+
+            setTimeout(() => {
+                if (stepIndex === 1) document.getElementById('field-email').focus();
+                if (stepIndex === 3) document.getElementById('field-socials').focus();
+                if (stepIndex === 4) document.getElementById('field-github').focus();
+                if (stepIndex === 6) document.getElementById('field-goal').focus();
+            }, 180);
+        }
+
+        function validateStep(step) {
+            if (step === 1) {
+                const email = document.getElementById('field-email').value.trim();
+                const phone = document.getElementById('field-phone').value.trim();
+                const pwd = document.getElementById('field-password').value;
+
+                const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+                const okPhone = phone.length >= 6;
+                const okPwd = pwd.length >= 6;
+
+                document.getElementById('err-email').classList.toggle('d-none', okEmail);
+                document.getElementById('err-phone').classList.toggle('d-none', okPhone);
+                document.getElementById('err-password').classList.toggle('d-none', okPwd);
+
+                if (!okEmail || !okPhone || !okPwd) return;
+
+                admissionDraft.email = email;
+                admissionDraft.phone = phone;
+                admissionDraft.password = pwd;
+                goToFrame(2);
+            } else if (step === 2) {
+                const errEl = document.getElementById('err-courses');
+                if (admissionDraft.courses.length === 0) {
+                    errEl.classList.remove('d-none');
+                    return;
+                }
+                errEl.classList.add('d-none');
+                goToFrame(3);
+            }
+        }
+
+        // Navigation clavier Entrée
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !document.getElementById('wizard-section').classList.contains('d-none')) {
+                if (document.activeElement.tagName.toLowerCase() === 'textarea') return;
+                if (document.querySelector('.modal.show')) return;
+
+                if (activeFrame === 1) { e.preventDefault(); validateStep(1); }
+                else if (activeFrame === 4) { e.preventDefault(); goToFrame(5); }
+            }
+        });
+
+        function toggleCourseSelection(card, title) {
+            card.classList.toggle('selected');
+            const idx = admissionDraft.courses.indexOf(title);
+            if (idx === -1) admissionDraft.courses.push(title);
+            else admissionDraft.courses.splice(idx, 1);
+
+            if (admissionDraft.courses.length > 0) {
+                document.getElementById('err-courses').classList.add('d-none');
+            }
+        }
+
+        function appendSocialPrefix(prefix) {
+            const area = document.getElementById('field-socials');
+            const current = area.value.trim();
+            area.value = current ? `${current}\n${prefix}` : prefix;
+            area.focus();
+        }
+
+        function selectSkillLevel(card, levelName) {
+            document.querySelectorAll('#frame-5 .neo-choice-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            admissionDraft.level = levelName;
+        }
+
+        function updatePasswordStrength(val) {
+            const bar = document.getElementById('password-strength-bar');
+            const label = document.getElementById('password-strength-label');
+            if (!val) {
+                bar.style.width = '0%';
+                label.textContent = 'Sécurité : En attente';
+                label.style.color = 'var(--text-muted-cyber)';
+                return;
+            }
+            let score = 0;
+            if (val.length >= 6) score += 35;
+            if (val.length >= 10) score += 25;
+            if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score += 20;
+            if (/[^A-Za-z0-9]/.test(val)) score += 20;
+
+            bar.style.width = `${Math.min(100, score)}%`;
+            if (score < 45) {
+                bar.style.background = '#f43f5e';
+                label.textContent = 'Sécurité : Faible';
+                label.style.color = '#fb7185';
+            } else if (score < 80) {
+                bar.style.background = '#f59e0b';
+                label.textContent = 'Sécurité : Moyenne';
+                label.style.color = '#fbbf24';
+            } else {
+                bar.style.background = '#10b981';
+                label.textContent = 'Sécurité : Optimale';
+                label.style.color = '#34d399';
+            }
+        }
+
+        function togglePasswordEye(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash text-info';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+
+        /* =========================================================================
+           6. ENREGISTREMENT AJAX SIMULÉ EN BASE DE DONNÉES LOCALE
+           ========================================================================= */
+        function ajaxPostLocalDb(record) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const list = JSON.parse(localStorage.getItem(DB_KEYS.MEMBERS) || '[]');
+                    list.unshift(record);
+                    localStorage.setItem(DB_KEYS.MEMBERS, JSON.stringify(list));
+                    resolve({ ok: true, status: 201, record });
+                }, 650);
+            });
+        }
+
+        async function submitRegistrationAjax() {
+            const goalVal = document.getElementById('field-goal').value.trim();
+            const errGoal = document.getElementById('err-goal');
+            if (goalVal.length < 3) {
+                errGoal.classList.remove('d-none');
+                return;
+            }
+            errGoal.classList.add('d-none');
+
+            admissionDraft.socials = document.getElementById('field-socials').value.trim() || 'Non renseigné';
+            admissionDraft.github = document.getElementById('field-github').value.trim() || 'Non renseigné';
+            admissionDraft.goal = goalVal;
+
+            const btn = document.getElementById('btn-final-submit');
+            const spinner = document.getElementById('ajax-spinner');
+            const label = document.getElementById('ajax-btn-label');
+            const icon = document.getElementById('ajax-btn-icon');
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            icon.classList.add('d-none');
+            label.textContent = 'Synchronisation AJAX...';
+
+            const now = new Date();
+            const newRecord = {
+                id: 'VOANH-' + Math.floor(100000 + Math.random() * 900000),
+                createdAt: now.toLocaleString('fr-FR'),
+                email: admissionDraft.email,
+                phone: admissionDraft.phone,
+                password: admissionDraft.password,
+                courses: [...admissionDraft.courses],
+                socials: admissionDraft.socials,
+                github: admissionDraft.github,
+                level: admissionDraft.level,
+                goal: admissionDraft.goal,
+                rgpd: localStorage.getItem(DB_KEYS.RGPD) || 'Non défini',
+                telemetry: {
+                    ...liveTelemetry,
+                    lastVisit: now.toLocaleString('fr-FR')
+                }
+            };
+
+            const res = await ajaxPostLocalDb(newRecord);
+
+            btn.disabled = false;
+            spinner.classList.add('d-none');
+            icon.classList.remove('d-none');
+            label.textContent = 'Transmettre & Enregistrer';
+
+            if (res.ok) {
+                document.getElementById('hud-recap-id').textContent = newRecord.id;
+                document.getElementById('hud-recap-email').textContent = newRecord.email;
+                document.getElementById('hud-recap-phone').textContent = newRecord.phone;
+                document.getElementById('hud-recap-courses').textContent = newRecord.courses.join(' + ');
+                document.getElementById('hud-recap-level').textContent = newRecord.level;
+                document.getElementById('hud-recap-geo').textContent = `${newRecord.telemetry.city} (${newRecord.telemetry.ip})`;
+                goToFrame(7);
+            }
+        }
+
+        function resetWizardToHome() {
+            document.getElementById('field-email').value = '';
+            document.getElementById('field-phone').value = '';
+            document.getElementById('field-password').value = '';
+            document.getElementById('field-socials').value = '';
+            document.getElementById('field-github').value = '';
+            document.getElementById('field-goal').value = '';
+            updatePasswordStrength('');
+
+            admissionDraft.email = '';
+            admissionDraft.phone = '';
+            admissionDraft.password = '';
+            admissionDraft.courses = [];
+            admissionDraft.socials = '';
+            admissionDraft.github = '';
+            admissionDraft.level = '100% Débutant';
+            admissionDraft.goal = '';
+
+            document.querySelectorAll('#frame-2 .neo-choice-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('#frame-5 .neo-choice-card').forEach((c, i) => c.classList.toggle('selected', i === 0));
+
+            goToFrame(0, true);
+        }
+
+        /* =========================================================================
+           7. COOKIES & RGPD
+           ========================================================================= */
+        function checkRgpdStatus() {
+            if (!localStorage.getItem(DB_KEYS.RGPD)) {
+                document.getElementById('cookie-dock').classList.remove('d-none');
+            }
+        }
+
+        function saveRgpdConsent(status) {
+            localStorage.setItem(DB_KEYS.RGPD, `${status} (${new Date().toLocaleDateString('fr-FR')})`);
+            document.getElementById('cookie-dock').classList.add('d-none');
+        }
+
+        function openRgpdModal() {
+            new bootstrap.Modal(document.getElementById('modalRgpdInfo')).show();
+        }
+
+        /* =========================================================================
+           8. TERMINAL ADMIN SÉCURISÉ (Rezareza613!)
+           ========================================================================= */
+        function handleAdminButtonClick() {
+            if (isAdminLoggedIn) {
+                showAdminTerminal();
+            } else {
+                document.getElementById('admin-pwd-field').value = '';
+                document.getElementById('admin-auth-error').classList.add('d-none');
+                const modal = new bootstrap.Modal(document.getElementById('modalAdminAuth'));
+                modal.show();
+                setTimeout(() => document.getElementById('admin-pwd-field').focus(), 250);
+            }
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const val = document.getElementById('admin-pwd-field').value;
+            const err = document.getElementById('admin-auth-error');
+
+            if (val === ADMIN_SECRET_PASS) {
+                isAdminLoggedIn = true;
+                err.classList.add('d-none');
+                const modalEl = document.getElementById('modalAdminAuth');
+                const inst = bootstrap.Modal.getInstance(modalEl);
+                if (inst) inst.hide();
+
+                document.getElementById('admin-nav-text').textContent = 'Panneau Admin';
+                showAdminTerminal();
+            } else {
+                err.classList.remove('d-none');
+            }
+        }
+
+        function showAdminTerminal() {
+            document.getElementById('wizard-section').classList.add('d-none');
+            document.getElementById('admin-section').classList.remove('d-none');
+            renderAdminTable();
+        }
+
+        function exitAdminMode() {
+            isAdminLoggedIn = false;
+            document.getElementById('admin-nav-text').textContent = 'Terminal Admin';
+            document.getElementById('admin-section').classList.add('d-none');
+            document.getElementById('wizard-section').classList.remove('d-none');
+            goToFrame(0, true);
+        }
+
+        function renderAdminTable() {
+            const members = JSON.parse(localStorage.getItem(DB_KEYS.MEMBERS) || '[]');
+            const totalVisits = parseInt(localStorage.getItem(DB_KEYS.VISITS) || '1', 10);
+            const query = (document.getElementById('admin-search-input')?.value || '').toLowerCase().trim();
+
+            document.getElementById('kpi-members').textContent = members.length;
+            document.getElementById('kpi-visits').textContent = totalVisits;
+            document.getElementById('kpi-city').textContent = `${liveTelemetry.city} ${liveTelemetry.country ? '(' + liveTelemetry.country + ')' : ''}`;
+            document.getElementById('kpi-ip').textContent = `IP: ${liveTelemetry.ip}`;
+
+            const counts = {};
+            members.forEach(m => (m.courses || []).forEach(c => counts[c] = (counts[c] || 0) + 1));
+            let top = 'Aucune donnée';
+            let max = 0;
+            for (const [k, v] of Object.entries(counts)) {
+                if (v > max) { max = v; top = `${k} (${v})`; }
+            }
+            document.getElementById('kpi-top-course').textContent = top;
+
+            const filtered = members.filter(m => {
+                if (!query) return true;
+                const blob = `${m.id} ${m.email} ${m.phone} ${m.level} ${m.socials} ${m.github} ${m.telemetry?.ip} ${m.telemetry?.city}`.toLowerCase();
+                return blob.includes(query);
+            });
+
+            const tbody = document.getElementById('admin-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5" style="color: var(--text-muted-cyber);">Aucun enregistrement trouvé dans la base locale.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((m, idx) => `
+                <tr>
+                    <td class="font-mono-tech small text-nowrap">
+                        <div style="color: var(--neon-cyan);" class="fw-bold">${escapeHtml(m.id)}</div>
+                        <div style="color: var(--text-muted-cyber);">${escapeHtml(m.createdAt)}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-white">${escapeHtml(m.email)}</div>
+                        <div class="small" style="color: var(--text-muted-cyber);">${escapeHtml(m.phone)}</div>
+                    </td>
+                    <td class="small">
+                        ${(m.courses || []).map(c => `<span class="badge d-inline-block mb-1 text-wrap text-start" style="background: rgba(0, 240, 255, 0.12); color: var(--neon-cyan); border: 1px solid rgba(0, 240, 255, 0.28);">${escapeHtml(c)}</span>`).join('<br>')}
+                    </td>
+                    <td>
+                        <span class="badge" style="background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.35);">${escapeHtml(m.level)}</span>
+                    </td>
+                    <td class="small" style="max-width: 170px;">
+                        <div class="text-truncate" title="${escapeHtml(m.socials)}"><i class="bi bi-globe2 me-1" style="color: var(--neon-cyan);"></i>${escapeHtml(m.socials)}</div>
+                        <div class="text-truncate" title="${escapeHtml(m.github)}"><i class="bi bi-github me-1" style="color: #d8b4fe;"></i>${escapeHtml(m.github)}</div>
+                    </td>
+                    <td class="font-mono-tech small">
+                        <div class="text-white">${escapeHtml(m.telemetry?.ip || 'N/A')}</div>
+                        <div style="color: #34d399;">${escapeHtml(m.telemetry?.city || '')} ${escapeHtml(m.telemetry?.country || '')}</div>
+                        <div class="text-truncate" style="max-width: 140px; color: var(--text-muted-cyber);">${escapeHtml(m.telemetry?.isp || '')}</div>
+                    </td>
+                    <td class="text-center font-mono-tech">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">#${m.telemetry?.visitCount || 1}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" onclick="openMemberDetails('${escapeHtml(m.id)}')" class="btn btn-sm btn-hyper-ghost py-1 px-2 me-1">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button type="button" onclick="deleteMemberById('${escapeHtml(m.id)}')" class="btn btn-sm btn-outline-danger py-1 px-2">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openMemberDetails(memberId) {
+            const members = JSON.parse(localStorage.getItem(DB_KEYS.MEMBERS) || '[]');
+            const m = members.find(item => item.id === memberId);
+            if (!m) return;
+
+            document.getElementById('member-details-content').innerHTML = `
+                <div class="row g-3 small">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 h-100" style="background: rgba(5, 8, 17, 0.85); border: 1px solid rgba(0, 240, 255, 0.22);">
+                            <h6 class="fw-bold mb-3" style="color: var(--neon-cyan);">Profil & Identifiants</h6>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">ID :</span> <span class="font-mono-tech text-white">${escapeHtml(m.id)}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Date :</span> <span class="text-white">${escapeHtml(m.createdAt)}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Email :</span> <span class="text-white">${escapeHtml(m.email)}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Téléphone :</span> <span class="text-white">${escapeHtml(m.phone)}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Mot de passe :</span> <span class="font-mono-tech text-warning">${escapeHtml(m.password)}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Niveau :</span> <span class="text-white">${escapeHtml(m.level)}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Web / Réseaux :</span> <span class="text-white">${escapeHtml(m.socials)}</span></p>
+                            <p class="mb-0"><span style="color: var(--text-muted-cyber);">GitHub :</span> <span class="text-white">${escapeHtml(m.github)}</span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 h-100" style="background: rgba(5, 8, 17, 0.85); border: 1px solid rgba(168, 85, 247, 0.25);">
+                            <h6 class="fw-bold mb-3" style="color: #d8b4fe;">Télémétrie Réseau</h6>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Adresse IP :</span> <span class="font-mono-tech text-white">${escapeHtml(m.telemetry?.ip || 'N/A')}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Localisation :</span> <span class="text-white">${escapeHtml(m.telemetry?.city || '')} ${escapeHtml(m.telemetry?.region || '')} (${escapeHtml(m.telemetry?.country || '')})</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">FAI :</span> <span class="text-white">${escapeHtml(m.telemetry?.isp || 'N/A')}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Fuseau / Écran :</span> <span class="text-white">${escapeHtml(m.telemetry?.timezone || '')} • ${escapeHtml(m.telemetry?.screen || '')}</span></p>
+                            <p class="mb-1"><span style="color: var(--text-muted-cyber);">Compteur visite :</span> <span style="color: #34d399;" class="fw-bold">#${m.telemetry?.visitCount || 1}</span></p>
+                            <p class="mb-0"><span style="color: var(--text-muted-cyber);">Consentement RGPD :</span> <span class="text-white">${escapeHtml(m.rgpd)}</span></p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 rounded-4" style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.28);">
+                            <h6 class="fw-bold mb-2" style="color: var(--neon-cyan);">Vision & But Ultime</h6>
+                            <p class="text-white mb-0" style="white-space: pre-wrap;">${escapeHtml(m.goal)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('modalMemberDetails')).show();
+        }
+
+        function deleteMemberById(memberId) {
+            const members = JSON.parse(localStorage.getItem(DB_KEYS.MEMBERS) || '[]');
+            const updated = members.filter(m => m.id !== memberId);
+            localStorage.setItem(DB_KEYS.MEMBERS, JSON.stringify(updated));
+            renderAdminTable();
+        }
+
+        function openPurgeModal() {
+            new bootstrap.Modal(document.getElementById('modalPurgeConfirm')).show();
+        }
+
+        function confirmPurgeBdd() {
+            localStorage.removeItem(DB_KEYS.MEMBERS);
+            const modalEl = document.getElementById('modalPurgeConfirm');
+            const inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst) inst.hide();
+            renderAdminTable();
+        }
+
+        function exportBddJson() {
+            const members = JSON.parse(localStorage.getItem(DB_KEYS.MEMBERS) || '[]');
+            const blob = new Blob([JSON.stringify({ academy: 'VOANH CYBER PUNK ACADEMY', exportedAt: new Date().toISOString(), members }, null, 2)], { type: 'application/json' });
+            triggerDownload(blob, `voanh_cyberpunk_bdd_${Date.now()}.json`);
+        }
+
+        function exportBddCsv() {
+            const members = JSON.parse(localStorage.getItem(DB_KEYS.MEMBERS) || '[]');
+            const headers = ['ID', 'Date', 'Email', 'Telephone', 'MotDePasse', 'Formations', 'Niveau', 'WebReseaux', 'GitHub', 'ButUltime', 'IP', 'Ville', 'Pays', 'FAI', 'Visites', 'RGPD'];
+            const rows = members.map(m => [
+                m.id, m.createdAt, m.email, m.phone, m.password,
+                (m.courses || []).join(' | '), m.level, m.socials, m.github, m.goal,
+                m.telemetry?.ip || '', m.telemetry?.city || '', m.telemetry?.country || '', m.telemetry?.isp || '',
+                m.telemetry?.visitCount || 1, m.rgpd
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(';'));
+
+            const blob = new Blob(['\uFEFF' + [headers.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            triggerDownload(blob, `voanh_cyberpunk_membres_${Date.now()}.csv`);
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =========================================================================
+           INITIALISATION AU CHARGEMENT DU DOM
+           ========================================================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            checkRgpdStatus();
+            fetchTelemetrySilently();
+        });
+    </script>
+</body>
+</html>
