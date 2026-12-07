@@ -1331,10 +1331,10 @@ function renderAuth() {
       <div class="eyebrow">Espace membre</div><h2>Créez votre espace</h2><div class="muted small">Inscription en 30 secondes — HAL 9000 vous prend en charge ensuite.</div>
       <div class="tabs"><button class="tab active" data-t="register">Inscription</button><button class="tab" data-t="login">Connexion</button></div>
       <div id="auth-err" class="alert error hidden"></div>
-      <form id="f-login" class="hidden">
+      <form id="f-login" class="hidden"><div class="field"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" required placeholder="vous@exemple.fr"></div>
         <div class="field"><label>Mot de passe</label><input name="password" type="password" autocomplete="current-password" required></div>
         <button class="btn primary block">Se connecter</button></form>
-      <form id="f-register">
+      <form id="f-register"><div class="field"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" required placeholder="vous@exemple.fr"></div>
         <div class="field"><label>Téléphone (facultatif)</label><input name="phone" type="tel" autocomplete="tel"></div>
         <div class="field"><label>Mot de passe (10 caractères minimum)</label><input name="password" type="password" autocomplete="new-password" minlength="10" required></div>
         <div class="notice">En créant votre compte, vous acceptez que vos réponses et vos échanges avec HAL 9000 soient enregistrés dans votre dossier personnel et consultables par l’équipe pédagogique autorisée. Vous pouvez corriger ou supprimer vos données à tout moment.</div>
