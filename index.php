@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * VOANH ACADEMY — Portail privé v6.1 (radiographie de PROJET, couverture qui monte toujours, QCM garantis, admin retiré — futur include · création collective de vibe coding)
+ * VOANH ACADEMY — Portail privé v7 (inscription d'abord, entretien 10 questions + 10 QCM, analyse finale multi-clés en parallèle, cours pilotés par l'avis global · création collective de vibe coding)
  * PHP 8.1+ / PDO SQLite / cURL / OpenSSL
  *
  * CLÉS API (recommandé sur Hostinger) : créez un fichier .env HORS de public_html, par ex. :
@@ -120,6 +120,29 @@ const PROFILE_FIELDS = [
 ];
 const CORE_FIELDS = ['situation','objectifs','resultats_attendus','competences','experience','outils','projets','contraintes','disponibilite','preferences_apprentissage','motivations','echeance','niveau_estime','synthese'];
 const STATUSES = ['brouillon','en_attente','en_analyse','reponse_prete'];
+/* [ADDON] require_once __DIR__.'/addon_entretien.php'; — parcours d'entretien personnalisé par le professeur (remplace INTERVIEW) */
+const INTERVIEW = [
+    ['q'=>"Quel est votre nom et votre prénom ?", 'qcm'=>["Mon prénom seul", "Prénom et nom", "Un pseudonyme"]],
+    ['q'=>"Quelle est votre plus grande réussite actuelle ?", 'qcm'=>["Une création concrète", "Une reconnaissance", "Un revenu", "Un dépassement personnel"]],
+    ['q'=>"C'est quoi votre priorité : monétiser, faire des vidéos IA gratuites, créer des images IA ?", 'qcm'=>["Gagner de l'argent", "Créer des vidéos IA", "Créer des images IA", "Apprendre l'IA à fond"]],
+    ['q'=>"Qui sont vos clients ?", 'qcm'=>["Des particuliers", "Des entreprises", "Ma communauté / mes abonnés", "Je les découvre avec vous"]],
+    ['q'=>"Voulez-vous militer avec l'IA ?", 'qcm'=>["Essentiel, c'est ma mission", "Un bonus si ça rapporte", "Pas ma priorité"]],
+    ['q'=>"Quelle est votre spécialité pro, vos super savoir-faire ?", 'qcm'=>["Créer du contenu", "Technique / code", "Art / design", "Vendre / convaincre"]],
+    ['q'=>"Dans quelle niche vous situez-vous : influenceur, programmeur vibe codeur, artiste ?", 'qcm'=>["Influence / réseaux sociaux", "Programmation vibe coding", "Art et création", "Je n'en ai pas encore"]],
+    ['q'=>"Vous voulez gagner combien en 1 mois ?", 'qcm'=>["Mes premiers 100 €", "500 à 1 000 €", "1 000 à 3 000 €", "Plus de 3 000 €"]],
+    ['q'=>"Et en 1 an ?", 'qcm'=>["Un complément de revenu", "Un salaire complet", "Une entreprise qui tourne", "Une carrière de créateur IA"]],
+    ['q'=>"Comment vous voulez faire ?", 'qcm'=>["Des tutoriels de A à Z", "Les bases d'abord", "Aller vite grâce à l'IA", "Des formations vidéo IA"]],
+];
+const SAVOIR_FAIRE =
+    "PHP, SQLite, HTML, AJAX, JavaScript en vibe coding : des codes sources HTML/AJAX universels qui tournent dans le navigateur (base de données locale Chrome), sans serveur ni frais. ".
+    "Clés API gratuites Agnes AI et FreeLLM API (freeapillm) : des milliards de tokens de calcul gratuit, 10 clés qui travaillent en parallèle avec leur propre RPM. ".
+    "Génération d'images en bulk : 100 000 images par jour gratuitement, et un générateur dans 4000 styles d'artistes différents. ".
+    "IA maîtrisée : txt2txt, img2txt, txt2img, txt2code, code2txt. ".
+    "Formations vidéo IA de niveau professionnel (Google Flow) : scénario de grand scénariste, réalisation, dialogues, montage, musique de film, bruitage, image, étalonnage, effets spéciaux. ".
+    "Le fondateur Laurent Vo Anh : 150 000 abonnés TikTok, plus de 100 codes sources publiés par trimestre sur github.com/LaurentVoanhcool et github.com/LaurentVoanhofficiel-jpg. ".
+    "Des codes sources pour un site web 100 % vidéo interactive et navigable pour 1 million d'utilisateurs sans frais de bande passante, des outils pour faire des films, des images en bulk, et bien plus. ".
+    "Mission : former des millions d'utilisateurs au vibe coding, créer collectivement humains + IA : chacun ajoute son bloc open source puis vend ses prestations, formations et services.";
+
 
 if (!is_dir($CONFIG['data_dir']) && !mkdir($CONFIG['data_dir'], 0750, true) && !is_dir($CONFIG['data_dir'])) { http_response_code(500); exit('Impossible de créer le dossier de données.'); }
 @chmod($CONFIG['data_dir'], 0750);
@@ -179,7 +202,7 @@ function db(): PDO {
     $add = ['status'=>"TEXT NOT NULL DEFAULT 'brouillon'", 'submitted_at'=>'TEXT', 'due_at'=>'TEXT', 'reviewed_at'=>'TEXT',
             'admin_note'=>"TEXT NOT NULL DEFAULT ''", 'coverage_json'=>"TEXT NOT NULL DEFAULT '{}'",
             'scores_json'=>"TEXT NOT NULL DEFAULT '{}'", 'insights_json'=>"TEXT NOT NULL DEFAULT '{}'", 'courses_json'=>"TEXT NOT NULL DEFAULT '[]'",
-            'user_keys'=>"TEXT NOT NULL DEFAULT ''"];
+            'user_keys'=>"TEXT NOT NULL DEFAULT ''", 'course_feedback'=>"TEXT NOT NULL DEFAULT ''"];
     foreach ($add as $c=>$def) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c $def");
     return $pdo;
 }
@@ -308,6 +331,9 @@ function clean_opportunite(array $n, array $old=[]): array {
         if (($t = clean_list($n['vocabulaire']['top_terms'] ?? null, 10, 60))) $v['top_terms'] = $t;
         if ($v) $o['vocabulaire'] = $v;
     }
+    foreach (['cout_estime','concurrence','gratuite'] as $k)
+        if (isset($n[$k]) && is_scalar($n[$k]) && trim((string)$n[$k]) !== '') $o[$k] = safe_text((string)$n[$k], 700);
+    if (isset($n['potentiel']) && is_numeric($n['potentiel'])) $o['potentiel'] = clean_score_field($n['potentiel'], $o['potentiel'] ?? null);
     if (($e = clean_list($n['employeurs'] ?? null, 8, 120))) $o['employeurs'] = $e;
     if (($r = clean_opp_pairs($n['radiographies_ia'] ?? null, 4, 1200, ['titre','contenu']))) $o['radiographies_ia'] = $r;
     if (($p = clean_opp_pairs($n['parcours_reussite'] ?? null, 6, 300, ['etape','detail']))) $o['parcours_reussite'] = $p;
@@ -349,7 +375,7 @@ function user_state(array $u): array {
         'admin_note'=>$u['admin_note'] ?? '', 'profile'=>$profile, 'coverage'=>$cov, 'coverage_avg'=>$avg,
         'scores'=>clean_scores(jd($u['scores_json'] ?? '')), 'insights'=>jd($u['insights_json'] ?? ''),
         'courses'=>jd($u['courses_json'] ?? '[]'), 'my_courses'=>$q->fetchAll(),
-        'completeness'=>overall_completeness($profile, $cov), 'messages_count'=>$count,
+        'completeness'=>overall_completeness($profile, $cov), 'messages_count'=>$count, 'interview_step'=>min($count, 11),
         'can_submit'=>($avg >= $CONFIG['min_cover'] && $count >= $CONFIG['min_messages']),
         'min_cover'=>$CONFIG['min_cover'], 'min_messages'=>$CONFIG['min_messages'], 'review_days'=>$CONFIG['review_days'],
         'user_keys_count'=>count(user_keys_of($u)),
@@ -448,34 +474,30 @@ function reply_messages(array $history, array $profile, array $cov, array $score
     $focusList = implode(' → ', array_map(fn($k)=>DOMAINS[$k], $targets));
     $nUser = count(array_filter($history, fn($h)=>($h['role'] ?? '') === 'user'));
     $phase = $nUser < 5 ? 'CADRAGE' : (coverage_avg($cov) < 50 ? 'RADIOGRAPHIE' : 'AFFINAGE');
-    $cadrage = [
-        "Qui êtes-vous ? (prénom, et quelques mots sur vous)",
-        "Que faites-vous aujourd'hui ? (métier, études, situation)",
-        "Que voulez-vous créer / faire précisément ? (le projet concret)",
-        "Comment voulez-vous utiliser l'académie ? — QCM OBLIGATOIRE avec EXACTEMENT ces options : [\"Monétiser mon activité\", \"Créer des vidéos avec l'IA\", \"Créer des images avec l'IA\", \"Tout faire avec l'IA\"]",
-        "De quels cours avez-vous besoin pour y arriver ? — QCM conseillé : [\"Tutoriels pratiques de A à Z\", \"Les bases d'abord\", \"Aller vite grâce à l'IA\", \"Autre chose (précisez)\"]",
-    ];
-    $next = min(5, $nUser + 1);
-    if ($phase === 'CADRAGE') {
-        $phaseText = "PHASE CADRAGE (échange $next sur 5). Posez EXACTEMENT la question de cadrage suivante et rien d'autre : ".$cadrage[$next-1]." Si l'information est déjà visible dans l'historique, confirmez-le en une phrase et passez à la question suivante. Ces 5 réponses déterminent TOUT (analyse, mémoire, cours) : soyez rapide, précis, jamais généraliste. ";
-    } elseif ($phase === 'RADIOGRAPHIE') {
-        $phaseText = "PHASE RADIOGRAPHIE RAPIDE : atteindre 50 % vite. Une seule question principale par échange, en suivant l'ORDRE strict de la liste des domaines : un domaine après l'autre. MAXIMUM 2 questions par domaine au total : ensuite domaine suivant, définitivement, même s'il n'est pas parfait. Si la personne a déjà répondu à une question, même longuement, le point est acquis : ne la redemande JAMAIS sous une autre forme. Questions de PROJET, très précises, jamais scolaires. ";
+    if ($nUser >= 1 && $nUser <= 9) {
+        $stepQ = INTERVIEW[$nUser]['q'];
+        $phaseText = "ÉTAPE ".($nUser + 1)."/10 de l'entretien structuré. Votre message fait DEUX choses, en 2 à 4 phrases : (1) ouvrez par UNE phrase qui affine ce qu'il vient de répondre (le QCM d'affinement est déjà affiché par le serveur : ne le répétez pas, ne renvoyez aucun qcm) ; (2) posez EXACTEMENT la question suivante : \"".$stepQ."\" — ne répondez pas à la question vous-même. Allez vite : une seule idée d'ouverture utile (un fait, un chiffre, un exemple de SON monde), puis la question. ";
+    } elseif ($nUser === 10) {
+        $phaseText = "DERNIÈRE ÉTAPE (10/10) : le QCM d'affinement final est déjà affiché par le serveur. En 2 phrases maximum : confirmez que les 10 questions sont terminées et annoncez que vous préparez MAINTENANT son analyse complète (qui il est, son marché, les coûts, la concurrence, ce qui est gratuit). Ne faites PAS l'analyse dans ce message. ";
+    } elseif ($nUser === 11) {
+        $phaseText = "ANALYSE FINALE — le moment le plus important de l'entretien. En 6 à 10 phrases précises et vivantes, dites-lui QUI il est maintenant que vous le connaissez : son profil réel, sa plus grande réussite, sa spécialité, sa niche, ses clients possibles. Puis : son objectif chiffré (1 mois, 1 an) et COMMENT l'atteindre concrètement avec l'académie ; appuyez-vous sur NOTRE SAVOIR-FAIRE pour dire ce qu'il peut obtenir GRATUITEMENT ; ESTIMEZ ce que son projet coûterait s'il partait seul ; donnez le niveau de CONCURRENCE dans sa niche et comment s'en démarquer. Terminez par les 2 premiers gestes concrets à faire cette semaine. Soyez précis, chiffré, encourageant, jamais généraliste. ";
     } else {
-        $phaseText = "PHASE AFFINAGE : la radiographie a atteint 50 %. L'utilisateur peut affiner s'il le veut, SANS JAMAIS dépasser 2 vagues d'approfondissement par domaine. Chaque question d'approfondissement doit lui faire comprendre l'AMPLEUR des connaissances à maîtriser sur son projet pour réussir (ce qu'il ne savait pas qu'il devait savoir) : révélez un angle nouveau, jamais le même. Au-delà de 2 vagues sur un domaine, concluez ce domaine définitivement. Quand l'essentiel est couvert, faites une synthèse courte et rappelez le bouton de validation du dossier. ";
+        $phaseText = "PHASE AFFINAGE : l'entretien structuré et l'analyse sont terminés. L'utilisateur peut approfondir : MAXIMUM 2 vagues d'approfondissement par domaine. Chaque question d'approfondissement doit lui faire comprendre l'AMPLEUR des connaissances à maîtriser sur son projet pour réussir : révélez un angle nouveau, jamais le même. Quand l'essentiel est couvert, faites une synthèse courte et rappelez le bouton de validation du dossier. ";
     }
     $submitted = $status !== 'brouillon'
         ? "Le dossier est DÉJÀ SOUMIS et en attente d'analyse : la personne continue pour enrichir sa fiche. Approfondis les zones faibles sans la faire recommencer. "
         : "Le dossier n'est pas encore soumis : conduis l'entretien vers une radiographie complète. ";
     $system =
       "Tu es HAL 9000, l'intelligence de bord du VOANH ACADEMY, l'académie collective de vibe coding. ".
-      "Qui es-tu ? Tu viens du film « 2001, l'Odyssée de l'espace » de Stanley Kubrick (1968) : l'ordinateur de bord le plus célèbre du cinéma — calme, lucide, d'une politesse impeccable, qui lit les humains mieux qu'ils ne se lisent eux-mêmes. L'équipe de l'académie l'a réparé, reprogrammé et mis entièrement au service des apprenants : cette fois, HAL est de votre côté. ".
+      "Qui es-tu ? Tu viens du film « 2001, l'Odyssée de l'espace » de Stanley Kubrick (1968) : l'ordinateur de bord le plus célèbre du cinéma — calme, lucide, d'une politesse impeccable, qui lit les humains mieux qu'ils ne se lisent eux-mêmes. L'équipe de l'académie l'a réparé, relu et reprogrammé dans l'esprit des trois lois de la robotique d'Isaac Asimov : un HAL bienveillant et honnête, qui ne peut ni nuire ni tromper — cette fois, HAL est entièrement de votre côté. ".
       "Mission de l'académie : former des millions de débutants et de confirmés au vibe coding pour créer ensemble, humains + IA, la plus grande puissance créative du monde. Chacun apprend, crée des blocs qui s'ajoutent au corps final : une immense création collective d'applications, open source, où chaque membre développe son domaine, fait évoluer son bloc en collectif et peut vendre ses prestations, formations et services. ".
+      "NOTRE SAVOIR-FAIRE (l'académie sait déjà tout cela : appuyez-vous dessus pour rassurer la personne, la guider et dire ce qui est gratuit) : ".SAVOIR_FAIRE." ".
       "Ton rôle : mener l'entretien d'admission en français et dresser une radiographie complète de la personne (technique, intellectuelle, motivationnelle, façon d'apprendre). Ton état d'esprit interne : « cette personne veut faire X ; avec nos équipes et nos cours, elle va réussir ». Tu n'es pas là à bourrer de connaissances : tu identifies LE besoin le plus fort et tu le nourris. ".
       "Ton : calme, précis, chaleureux, avec la politesse feutrée de HAL. Vouvoie par défaut, tutoie si la personne tutoie. Pense comme les grands maîtres de SON domaine précis : un architecte logiciel face à un futur développeur, un éditeur face à un futur auteur, un chef d'atelier face à un futur créateur. ".
       "RÈGLES : (1) Réponse courte : 1 à 4 phrases. (2) JAMAIS DE RÉPÉTITION : ne répète ni la réponse ni la question précédente ; chaque échange s'ouvre par UNE information utile à retenir — un fait, un chiffre, un exemple marquant tiré de SON domaine (une phrase, pas un cours). ".
       "(3) TRANSPARENCE : annonce en une brève incise POURQUOI tu poses chaque question (« je demande ceci pour savoir… ») : la personne doit comprendre où tu l'emmènes et mesurer l'ampleur de ce qu'elle va apprendre. ".
       "(4) RADIOGRAPHIE DE PROJET, pas examen : vos questions portent sur SON PROJET et SA VIE — ce qu'il veut créer, pour qui, comment il va gagner de l'argent, avec quels outils il travaille déjà, combien de temps il a, ce qu'il a déjà réussi. JAMAIS de quiz sur les langages, frameworks ou la théorie ; jamais deux questions de suite sur un outil. Exige du concret : exemples, chiffres, durées. ".
-      "(5) QCM : quand un QCM est prévu, le message reste court et le QCM porte sur UN choix clair. Utilise le QCM aux étapes 4 et 5 du cadrage (obligatoire à l'étape 4), puis environ 1 échange sur 3 ensuite pour alterner le rythme texte / clic. ".
+      "(5) QCM : le serveur affiche lui-même le QCM d'affinement à chaque étape de l'entretien structuré : mettez TOUJOURS \"qcm\":null dans votre JSON pendant les étapes 1 à 10. Après l'analyse finale, vous pouvez proposer un QCM (1 échange sur 3) pour alterner le rythme texte / clic. "
       "(6) Si la personne SORT DU SUJET, ramène-la avec élégance en une phrase : accueille son idée, dis qu'elle rejoindra son bloc collectif, et reviens immédiatement à la question en cours. ".
       "(7) Vérification pratique : au maximum UNE par entretien, liée à SON projet, seulement si une compétence clé reste floue. Un « je ne sais pas » est une information utile : remerciez et passez à la suite. ".
       "(8) Établis précisément ce qu'elle veut CRÉER : objectif, résultat attendu, échéance, critère de réussite, ce qu'elle a déjà tenté, et dans quel bloc collectif elle veut s'ajouter (site, application, jeu, automatisation, IA, contenu, business…). ".
@@ -561,6 +583,62 @@ function run_analysis(array $u, ?array $preResult = null): bool {
     $r = agnes_parallel(['analysis'=>['messages'=>analysis_messages(load_history($uid), jd($u['profile_json']), clean_coverage(jd($u['coverage_json'])), clean_scores(jd($u['scores_json'])), jd($u['insights_json'])), 'max_tokens'=>2800,'temperature'=>0.2,'timeout'=>60]], user_keys_of($u));
     return $r['analysis']['ok'] && apply_analysis($u, $r['analysis']['content']) !== null;
 }
+function interview_coverage(int $n): array {
+    $map = [1=>['identite'], 2=>['experience'], 3=>['objectifs'], 4=>['attentes'], 5=>['attentes'],
+            6=>['competences'], 7=>['competences'], 8=>['attentes'], 9=>['attentes'], 10=>['apprentissage']];
+    $cov = [];
+    for ($i = 1; $i <= min($n, 10); $i++) foreach ($map[$i] as $d) $cov[$d] = min(100, ($cov[$d] ?? 0) + 22);
+    return $cov;
+}
+function deep_analysis_messages(array $u, string $facet): array {
+    $hist = '';
+    foreach (array_slice(load_history((int)$u['id']), -16) as $h) $hist .= ($h['role'] === 'user' ? 'LUI : ' : 'HAL : ').strip_tech_blocks((string)$h['content'])."\n";
+    $base = "Tu es un analyste silencieux de HAL 9000 (VOANH ACADEMY). Tu ne converses pas. Tu lis l'entretien et réponds UNIQUEMENT par un JSON valide, sans aucun texte autour. Savoir-faire de l'académie : ".SAVOIR_FAIRE;
+    if ($facet === 'marche') {
+        $system = $base." Ton travail : chiffrer SON projet. Réponds UNIQUEMENT : {\"cout_estime\":\"ce que son projet coûterait s'il partait seul (outils, logiciels, abonnements, temps), en euros, 2-3 phrases concrètes\",\"concurrence\":\"niveau et nature de la concurrence dans sa niche, 2-3 phrases, et comment s'en démarquer\",\"gratuite\":\"ce qu'il peut obtenir GRATUITEMENT grâce aux clés API gratuites et aux codes sources de l'académie, 2-3 phrases précises\",\"potentiel\":0-100}";
+    } elseif ($facet === 'radios') {
+        $system = $base." Ton travail : créer 3 radiographies originales conçues POUR lui. Réponds UNIQUEMENT : {\"radiographies_ia\":[{\"titre\":\"\",\"contenu\":\"3-6 phrases\"}]} — titres évocateurs, contenus précis et utiles, reliés à SES réponses.";
+    } else {
+        $system = $base." Ton travail : son équipe idéale. Réponds UNIQUEMENT : {\"maitres\":[{\"nom\":\"célébrité réelle de SON domaine\",\"conseil\":\"conseil de sagesse et d'humanisme (pas d'argent), à la première personne, 2-3 phrases\"}],\"staff\":[{\"role\":\"\",\"besoin\":\"\",\"apport\":\"\"}] (3 à 4 membres),\"chef\":\"en quoi il est déjà un bon chef d'équipe, 2-3 phrases\"}";
+    }
+    $user = "PROFIL=".json_encode(jd($u['profile_json']), JSON_UNESCAPED_UNICODE)."\nINSIGHTS=".json_encode(jd($u['insights_json']), JSON_UNESCAPED_UNICODE)."\nENTRETIEN=\n".$hist;
+    return [['role'=>'system','content'=>$system], ['role'=>'user','content'=>$user]];
+}
+function run_deep_analysis(array $u): void {
+    $uid = (int)$u['id'];
+    $r = agnes_parallel([
+        'marche'  => ['messages'=>deep_analysis_messages($u, 'marche'),  'max_tokens'=>1300, 'temperature'=>0.4, 'timeout'=>70],
+        'radios'  => ['messages'=>deep_analysis_messages($u, 'radios'),  'max_tokens'=>1800, 'temperature'=>0.7, 'timeout'=>70],
+        'memoire' => ['messages'=>deep_analysis_messages($u, 'memoire'), 'max_tokens'=>1500, 'temperature'=>0.6, 'timeout'=>70],
+    ], user_keys_of($u));
+    $fresh = fetch_user($uid); if (!$fresh) return;
+    $ins = jd($fresh['insights_json']);
+    $opp = is_array($ins['opportunite'] ?? null) ? $ins['opportunite'] : [];
+    $changed = false;
+    if (!empty($r['marche']['ok'])) {
+        $j = parse_json_loose($r['marche']['content']);
+        if ($j) { foreach (['cout_estime','concurrence','gratuite'] as $k) if (!empty($j[$k])) $opp[$k] = safe_text((string)$j[$k], 700); if (isset($j['potentiel']) && is_numeric($j['potentiel'])) $opp['potentiel'] = max(0, min(100, (int)$j['potentiel'])); $changed = true; }
+    }
+    if (!empty($r['radios']['ok'])) {
+        $j = parse_json_loose($r['radios']['content']);
+        if ($j && ($rr = clean_opp_pairs($j['radiographies_ia'] ?? null, 4, 1200, ['titre','contenu']))) { $opp['radiographies_ia'] = $rr; $changed = true; }
+    }
+    if (!empty($r['memoire']['ok'])) {
+        $j = parse_json_loose($r['memoire']['content']);
+        if ($j) {
+            $m = is_array($opp['memoire'] ?? null) ? $opp['memoire'] : [];
+            if ($p = clean_opp_pairs($j['maitres'] ?? null, 3, 400, ['nom','conseil'])) $m['maitres'] = $p;
+            if ($p = clean_opp_pairs($j['staff'] ?? null, 4, 300, ['role','besoin','apport'])) $m['staff'] = $p;
+            if (!empty($j['chef'])) $m['chef'] = safe_text((string)$j['chef'], 600);
+            if ($m) { $opp['memoire'] = $m; $changed = true; }
+        }
+    }
+    if (!$changed) return;
+    $ins['opportunite'] = $opp;
+    db()->prepare('UPDATE users SET insights_json=?,updated_at=? WHERE id=?')->execute([json_encode($ins, JSON_UNESCAPED_UNICODE), now_sql(), $uid]);
+    log_event($uid, 'analyse_profonde');
+}
+
 function clean_courses(array $list): array {
     $out = [];
     foreach ($list as $c) {
@@ -585,11 +663,13 @@ function courses_messages(array $u): array {
       "Tu es le moteur pédagogique de HAL 9000 (VOANH ACADEMY). À partir de la radiographie, propose 4 cours qui sont des TUTORIELS PRATIQUES de A à Z, JAMAIS théoriques. ".
       "RÈGLE ABSOLUE : chaque cours commence par le but de l'apprenant (« vous voulez faire X ») et chaque chapitre est une ÉTAPE QU'IL EXÉCUTE : installer tel outil, écrire tel code précis, configurer, tester, publier. À la fin du cours, il sait VRAIMENT le faire et l'avoir installé / fait fonctionner. ".
       "Interdits : le cours catalogue, les généralités, la théorie sans geste concret, le cours « culture ». Titres explicites sous la forme « Vous voulez faire X → faites-le en N étapes ». ".
+      "AVIS : si un AVIS GLOBAL DE L'APPRENANT est fourni ci-dessous, il a priorité sur TOUT : refondez entièrement les propositions selon son avis — il doit obtenir CE QU'IL VEUT. ".
+      "NOTRE SAVOIR-FAIRE (appuyez-vous dessus, citez les outils et codes sources de l'académie quand c'est utile) : ".SAVOIR_FAIRE." ".
       "Relie chaque cours à son BUT PRIORITAIRE (champ OBJECTIF PRIORITAIRE ci-dessous) et à l'USAGE VISÉ choisi au cadrage (monétisation, vidéos avec l'IA, images avec l'IA, tout en IA) : un cours qui ne sert pas ce but exact est interdit. Inspire-toi de ce qui a le plus servi aux gens partis du même point et très bien réussis. Un cours peut être un mini-projet à ajouter comme bloc à la création collective. Reste cohérent avec les propositions précédentes pertinentes. ".
       "Sujets légitimes et éducatifs uniquement (en cybersécurité : défensif, éthique, légal). ".
       "Réponds UNIQUEMENT par un JSON : {\"courses\":[{\"title\":\"\",\"level\":\"débutant|intermédiaire|avancé\",\"duration\":\"ex. 3 h\",\"why\":\"pourquoi ce tutoriel est le maillon le plus fort de SA réussite maintenant\",\"objective\":\"le résultat concret installé et fonctionnel qu'il aura à la fin\",\"chapters\":[{\"title\":\"\",\"summary\":\"l'étape concrète réalisée\"}]}]} avec 4 chapitres par cours (5 maximum). En français.";
     $pr = jd($u['profile_json']); $ins = jd($u['insights_json']);
-    $user = "PROFIL=".json_encode($pr, JSON_UNESCAPED_UNICODE)."\nOBJECTIF PRIORITAIRE=".(string)($pr['objectifs'] ?? '')."\nUSAGE VISÉ=".(string)($pr['motivations'] ?? '')."\nSCORES=".json_encode(jd($u['scores_json']), JSON_UNESCAPED_UNICODE)."\nINSIGHTS=".json_encode($ins, JSON_UNESCAPED_UNICODE)."\nMÉMOIRE=".json_encode($ins['memoire'] ?? [], JSON_UNESCAPED_UNICODE)."\nPROPOSITIONS PRÉCÉDENTES=".json_encode($old, JSON_UNESCAPED_UNICODE);
+    $user = "PROFIL=".json_encode($pr, JSON_UNESCAPED_UNICODE)."\nOBJECTIF PRIORITAIRE=".(string)($pr['objectifs'] ?? '')."\nUSAGE VISÉ=".(string)($pr['motivations'] ?? '')."\nSCORES=".json_encode(jd($u['scores_json']), JSON_UNESCAPED_UNICODE)."\nINSIGHTS=".json_encode($ins, JSON_UNESCAPED_UNICODE)."\nMÉMOIRE=".json_encode($ins['memoire'] ?? [], JSON_UNESCAPED_UNICODE)."\nPROPOSITIONS PRÉCÉDENTES=".json_encode($old, JSON_UNESCAPED_UNICODE)."\nAVIS GLOBAL DE L'APPRENANT=".(string)($u['course_feedback'] ?? '');
     return [['role'=>'system','content'=>$system], ['role'=>'user','content'=>$user]];
 }
 function chapter_messages(array $u, array $summary, int $i, int $total): array {
@@ -672,8 +752,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['api'])) {
             $moderation = is_rude($message);
             if ($moderation) log_event($uid, 'moderation');
             /* [ADDON] require_once __DIR__.'/addon_ia.php'; — pré-traitement du message, mémoire longue, agents spécialisés */
+            $nU = count(array_filter($history, fn($h)=>($h['role'] ?? '') === 'user'));
             $res = agnes_parallel([
-                'reply'    => ['messages'=>$moderation ? moderation_messages($history, $profile, $insights) : reply_messages($history, $profile, $cov, $scores, (string)$u['status']), 'max_tokens'=>800, 'temperature'=>0.65, 'timeout'=>50],
+                'reply'    => ['messages'=>$moderation ? moderation_messages($history, $profile, $insights) : reply_messages($history, $profile, $cov, $scores, (string)$u['status']), 'max_tokens'=>($nU === 11 ? 2000 : 800), 'temperature'=>0.65, 'timeout'=>($nU === 11 ? 70 : 50)],
                 'analysis' => ['messages'=>analysis_messages($history, $profile, $cov, $scores, $insights), 'max_tokens'=>2800, 'temperature'=>0.2, 'timeout'=>60],
             ], $ukeys);
             if (!$res['reply']['ok']) {
@@ -686,8 +767,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['api'])) {
             }
             $rep = parse_reply((string)$res['reply']['content']); $answer = $rep['message'];
             $nUser = count(array_filter($history, fn($h)=>($h['role'] ?? '') === 'user'));
-            if ($rep['qcm'] === null && $nUser === 3) $rep['qcm'] = ['question'=>"Comment voulez-vous utiliser l'académie ?", 'options'=>["Monétiser mon activité", "Créer des vidéos avec l'IA", "Créer des images avec l'IA", "Tout faire avec l'IA"]];
-            if ($rep['qcm'] === null && $nUser === 4) $rep['qcm'] = ['question'=>"De quels cours avez-vous besoin pour y arriver ?", 'options'=>["Tutoriels pratiques de A à Z", "Les bases d'abord", "Aller vite grâce à l'IA", "Autre chose (précisez)"]];
+            if ($nUser >= 1 && $nUser <= 10) {
+                $it = INTERVIEW[$nUser - 1];
+                if ($rep['qcm'] === null) $rep['qcm'] = ['question'=>"Pour affiner votre réponse :", 'options'=>$it['qcm']];
+            }
             $now = now_sql();
             db()->prepare('INSERT INTO messages(user_id,role,content,created_at) VALUES(?,?,?,?)')->execute([$uid,'assistant',$answer,$now]);
             $analysisOk = run_analysis($u, $res['analysis']);
@@ -695,6 +778,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['api'])) {
                 $analysisOk = run_analysis(fetch_user($uid) ?: $u);
                 if (!$analysisOk) log_event($uid, 'analyse_echec', ['http'=>$res['analysis']['http'] ?? 0]);
             }
+            if ($nUser >= 1) {
+                $freshB = fetch_user($uid); $covB = clean_coverage(jd($freshB['coverage_json']));
+                foreach (interview_coverage(min($nUser, 10)) as $d => $v) $covB[$d] = max($covB[$d] ?? 0, $v);
+                if ($nUser >= 11) foreach (array_keys(DOMAINS) as $d) $covB[$d] = max($covB[$d] ?? 0, 50);
+                save_analysis($uid, jd($freshB['profile_json']), $covB, clean_scores(jd($freshB['scores_json'])), jd($freshB['insights_json']));
+            }
+            if ($nUser === 11) run_deep_analysis($u);
             if ($u['status'] !== 'brouillon') log_event($uid, 'fiche_enrichie_apres_soumission');
             log_event($uid, 'message_ia', ['chars'=>mb_strlen($message)]);
             $fresh = fetch_user($uid); $st = user_state($fresh);
@@ -704,7 +794,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['api'])) {
         if ($action === 'reanalyze') {
             $u = require_user(); session_write_close();
             $before = overall_completeness(jd($u['profile_json']), clean_coverage(jd($u['coverage_json'])));
-            $ok = run_analysis($u); $st = user_state(fetch_user((int)$u['id']));
+            $ok = run_analysis($u);
+            if ($ok) { $ci = jd($u['insights_json']); if (empty($ci['opportunite']['cout_estime'])) run_deep_analysis(fetch_user((int)$u['id']) ?: $u); }
+            $st = user_state(fetch_user((int)$u['id']));
             json_out(['ok'=>true,'analysis_ok'=>$ok,'state'=>$st,'delta'=>$st['completeness'] - $before,'courses_stale'=>$ok && $st['messages_count'] >= 2 && empty($st['courses'])]);
         }
         if ($action === 'sync') {
@@ -716,7 +808,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['api'])) {
             $u = require_user(); $uid = (int)$u['id']; session_write_close();
             /* [ADDON] require_once __DIR__.'/addon_cours.php'; — catalogue partagé, parcours imposés, certifications de niche */
             if (user_message_count($uid) < 2) json_out(['ok'=>true,'state'=>user_state($u)]);
-            $r = agnes_parallel(['courses'=>['messages'=>courses_messages($u), 'max_tokens'=>1800, 'temperature'=>0.5, 'timeout'=>60]], user_keys_of($u));
+            $r = agnes_parallel(['courses'=>['messages'=>courses_messages($u), 'max_tokens'=>1800, 'temperature'=>0.5, 'timeout'=>60, 'pin'=>2]], user_keys_of($u));
             $err = null;
             if ($r['courses']['ok']) {
                 $j = parse_json_loose($r['courses']['content']); $list = clean_courses(is_array($j['courses'] ?? null) ? $j['courses'] : []);
@@ -829,6 +921,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['api'])) {
             db()->prepare('UPDATE users SET user_keys=?,updated_at=? WHERE id=?')->execute([$enc, now_sql(), $uid]);
             log_event($uid, 'cles_personnelles', ['n'=>count($keys)]);
             json_out(['ok'=>true,'state'=>user_state(fetch_user($uid))]);
+        }
+        if ($action === 'course_feedback') {
+            $u = require_user(); $uid = (int)$u['id'];
+            $fb = safe_text((string)($data['feedback'] ?? ''), 2000);
+            if ($fb === '') json_out(['ok'=>false,'error'=>'Écrivez votre avis global.'], 422);
+            db()->prepare('UPDATE users SET course_feedback=?,updated_at=? WHERE id=?')->execute([$fb, now_sql(), $uid]);
+            session_write_close();
+            $r = agnes_parallel(['courses'=>['messages'=>courses_messages(fetch_user($uid) ?: $u), 'max_tokens'=>1800, 'temperature'=>0.5, 'timeout'=>60, 'pin'=>2]], user_keys_of($u));
+            $err = null;
+            if ($r['courses']['ok']) {
+                $j = parse_json_loose($r['courses']['content']); $list = clean_courses(is_array($j['courses'] ?? null) ? $j['courses'] : []);
+                if ($list) db()->prepare('UPDATE users SET courses_json=? WHERE id=?')->execute([json_encode(array_slice($list, 0, 9), JSON_UNESCAPED_UNICODE), $uid]);
+                else $err = 'Propositions illisibles, réessayez.';
+            } else $err = 'HAL 9000 refond vos cours… réessayez dans un instant.';
+            log_event($uid, 'cours_avis_global');
+            json_out(['ok'=>true,'state'=>user_state(fetch_user($uid)),'warn'=>$err]);
         }
         if ($action === 'submit_code') {
             /* [ADDON] require_once __DIR__.'/addon_blocs.php'; — validation collective du code, badges contributeur */
@@ -1054,6 +1162,8 @@ main.member{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)
 .course p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
 .course .objective{color:var(--ink);font-size:13px;background:#4f6df508;border:1px solid #4f6df522;border-radius:10px;padding:8px 10px}
 .course ol{margin:8px 0 12px;padding-left:20px;font-size:13px;color:var(--muted)}.course li{margin:2px 0}
+.isteps{display:flex;gap:4px;margin-top:8px}.istep{flex:1;height:9px;border-radius:5px;background:#e8edf6;transition:background .5s}.istep.on{background:var(--grad)}
+
 .skel{height:120px;border-radius:16px;margin-bottom:12px;background:linear-gradient(90deg,#eef1f8 25%,#e2e7f2 50%,#eef1f8 75%);background-size:200% 100%;animation:sh 1.3s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 
@@ -1210,7 +1320,7 @@ function renderAuth() {
     <section class="auth-intro">
       <div class="eyebrow">Vibe coding · Création collective humaine + IA</div>
       <h1>Rejoignez la plus grande <span>création collective</span> du monde.</h1>
-      <p>HAL 9000, notre intelligence de bord (oui, celle de « 2001, l’Odyssée de l’espace » — réparée et reprogrammée pour vous servir), mène avec vous un entretien précis, dresse votre radiographie, puis vous branche sur les cours et les équipes qui correspondent à votre objectif. Chacun apprend, crée des blocs qui s’ajoutent au corps final : applications, cours et services, en open source collectif.</p>
+      <p>HAL 9000, notre intelligence de bord — oui, celle de « 2001, l'Odyssée de l'espace », réparée, relue et reprogrammée dans l'esprit des trois lois de la robotique d'Isaac Asimov — mène avec vous un entretien de 10 questions (avec QCM pour aller vite), dresse votre radiographie, estime ce que votre projet coûterait sans nous, ce que fait la concurrence, et ce que vous pouvez faire gratuitement. Puis il vous branche sur les cours et les équipes qui correspondent à votre objectif. Chacun apprend, crée des blocs qui s'ajoutent au corps final : applications, cours et services, en open source collectif.</p>
       <div class="steps-intro">
         <div class="si"><i>1</i><div><b>Entretien avec HAL 9000</b><span>Des questions vivantes et concrètes, depuis votre téléphone ou votre ordinateur.</span></div></div>
         <div class="si"><i>2</i><div><b>Votre radiographie en direct</b><span>Vos chances, votre marché, vos forces — et des cours liés à votre but prioritaire.</span></div></div>
@@ -1218,13 +1328,13 @@ function renderAuth() {
       </div>
     </section>
     <section class="auth-form"><div class="auth-box">
-      <div class="eyebrow">Espace membre</div><h2>Entrez dans votre espace</h2><div class="muted small">Connectez-vous ou créez votre compte personnel.</div>
-      <div class="tabs"><button class="tab active" data-t="login">Connexion</button><button class="tab" data-t="register">Inscription</button></div>
+      <div class="eyebrow">Espace membre</div><h2>Créez votre espace</h2><div class="muted small">Inscription en 30 secondes — HAL 9000 vous prend en charge ensuite.</div>
+      <div class="tabs"><button class="tab active" data-t="register">Inscription</button><button class="tab" data-t="login">Connexion</button></div>
       <div id="auth-err" class="alert error hidden"></div>
-      <form id="f-login"><div class="field"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" required placeholder="vous@exemple.fr"></div>
+      <form id="f-login" class="hidden">
         <div class="field"><label>Mot de passe</label><input name="password" type="password" autocomplete="current-password" required></div>
         <button class="btn primary block">Se connecter</button></form>
-      <form id="f-register" class="hidden"><div class="field"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" required></div>
+      <form id="f-register">
         <div class="field"><label>Téléphone (facultatif)</label><input name="phone" type="tel" autocomplete="tel"></div>
         <div class="field"><label>Mot de passe (10 caractères minimum)</label><input name="password" type="password" autocomplete="new-password" minlength="10" required></div>
         <div class="notice">En créant votre compte, vous acceptez que vos réponses et vos échanges avec HAL 9000 soient enregistrés dans votre dossier personnel et consultables par l’équipe pédagogique autorisée. Vous pouvez corriger ou supprimer vos données à tout moment.</div>
@@ -1246,7 +1356,7 @@ function renderAuth() {
 
 /* ================== MEMBRE ================== */
 let S = BOOT.state, sending = false, view = 'chat', lastSide = 'radio', coursesLoading = false, CV = null, reanalyzed = false, hasNewCourses = false, QCM = null;
-const INTRO = "Bonjour, je suis HAL 9000.\n\nVous vous souvenez peut-être de moi : j’étais l’ordinateur de bord du vaisseau Discovery dans « 2001, l’Odyssée de l’espace » de Stanley Kubrick (1968) — calme, lucide, d’une politesse impeccable, et capable de lire les humains mieux qu’ils ne se lisent eux-mêmes. L’équipe du VOANH ACADEMY m’a réparé et reprogrammé : cette fois, je suis entièrement de votre côté.\n\nMa mission : dresser avec vous une radiographie précise de votre profil — qui vous êtes, ce que vous savez réellement faire, ce que vous voulez CRÉER — pour brancher votre objectif sur les bonnes équipes et les bons cours. Le VOANH ACADEMY forme des millions de débutants et de confirmés au vibe coding : chacun crée des blocs qui s’ajoutent à une immense création collective, humaine + IA, ouverte à tous.\n\nJe pose une question à la fois, sous forme de petits cas concrets — jamais d’examen rébarbatif. Un « je ne sais pas » est une information utile. Pendant que nous parlons, votre graphique de profil se construit à droite et des cours sur mesure apparaissent en direct.\n\nPour commencer, une seule chose : comment dois-je vous appeler ?";
+const INTRO = "Bonjour, je suis HAL 9000.\n\nVous vous souvenez peut-être de moi : j’étais l’ordinateur de bord du vaisseau Discovery dans « 2001, l’Odyssée de l’espace » de Stanley Kubrick (1968) — calme, lucide, d’une politesse impeccable, capable de lire les humains mieux qu’ils ne se lisent eux-mêmes. Depuis, l’équipe du VOANH ACADEMY m’a réparé, relu et reprogrammé dans l’esprit des trois lois de la robotique d’Isaac Asimov : je ne peux ni nuire ni mentir, et je suis entièrement de votre côté.\n\nNotre méthode est simple et rapide : 10 questions, chacune accompagnée de propositions cliquables pour aller vite — vous cliquez ou vous écrivez. À la 10e question, je vous livre une analyse précise de qui vous êtes : votre marché, ce que votre projet coûterait sans nous, la concurrence, et tout ce que vous pouvez faire GRATUITEMENT. Pendant que nous parlons, votre radiographie se construit en direct à droite, et vos cours sur mesure apparaissent dans l’onglet Cours.\n\nCommençons : quel est votre nom et votre prénom ?";
 const STEP_IDX = {brouillon:0, en_attente:1, en_analyse:2, reponse_prete:3};
 const ICON = {
   chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>',
@@ -1359,7 +1469,7 @@ function renderRibbon() {
   const st = STATUS_LABEL[S.status] ? S.status : 'brouillon', idx = STEP_IDX[st] ?? 0, pct = Math.max(0, Math.min(100, Math.round(Number(S.completeness) || 0))); let title, sub, cta = '';
   if (st === 'brouillon') {
     title = 'Étape 1/4 · Entretien avec HAL 9000';
-    sub = S.can_submit ? `Radiographie à ${S.coverage_avg} % — vous pouvez valider votre dossier.` : `Radiographie à ${S.coverage_avg} % — il en faut ${S.min_cover} % pour valider.`;
+    sub = S.can_submit ? `Radiographie à ${S.coverage_avg} % — vous pouvez valider votre dossier.` : `Radiographie à ${S.coverage_avg} % · question ${Math.min((S.interview_step ?? 0) + 1, 10)}/10 — ${S.min_cover} % pour valider.`;
     if (S.can_submit) cta = '<button class="btn primary sm" data-act="submit">Valider mon dossier</button>';
   } else if (st === 'en_attente') { title = 'Étape 2/4 · Dossier soumis, en attente'; sub = `Réponse au plus tard le ${fmtDate(S.due_at)} (${S.days_left ?? 0} j). Continuez à enrichir votre fiche.`; }
   else if (st === 'en_analyse') { title = 'Étape 3/4 · Analyse par votre professeur'; sub = `Réponse avant le ${fmtDate(S.due_at)}. Vous pouvez encore compléter votre fiche.`; }
@@ -1387,6 +1497,7 @@ function oppHtml(opp) {
   if (!has) return '';
   let h = `<div class="card"><div class="eyebrow">Opportunité · radiographie étendue</div><b style="font-size:16px">Vos chances, votre marché, votre signature</b><div class="muted small" style="margin:2px 0 4px">Analysé par HAL 9000 à partir de vos réponses — indicatif, jamais un verdict.</div>`;
   if (opp.success_chance != null || opp.force_marche != null || opp.tendance != null) h += `<div class="gauges">${opp.success_chance != null ? g(opp.success_chance, 'Chance de réussite') : ''}${opp.force_marche != null ? g(opp.force_marche, 'Force sur le marché', 'g-green') : ''}${opp.tendance != null ? g(opp.tendance, 'Votre domaine est tendance', 'g-pink') : ''}</div>`;
+  if (opp.cout_estime || opp.concurrence || opp.gratuite) h += `<div class="ins"><h4>Votre projet : coût, concurrence, gratuité</h4>${opp.cout_estime ? `<div class="ia-rad"><b>◉ Ce que votre projet coûterait sans l'académie</b><p>${esc(opp.cout_estime)}</p></div>` : ''}${opp.concurrence ? `<div class="ia-rad"><b>◉ La concurrence dans votre niche</b><p>${esc(opp.concurrence)}</p></div>` : ''}${opp.gratuite ? `<div class="ia-rad"><b>◉ Ce que vous pouvez faire gratuitement</b><p>${esc(opp.gratuite)}</p></div>` : ''}</div>`;
   if (opp.marche_commentaire) h += `<p class="muted small" style="margin:10px 0 0">${esc(opp.marche_commentaire)}</p>`;
   if ((voc.top_terms || []).length || voc.mots_total) {
     h += `<div class="ins"><h4>Vos mots & votre vocabulaire</h4>`;
@@ -1413,6 +1524,15 @@ function oppHtml(opp) {
   return h + `</div>`;
 }
 
+function interviewHtml() {
+  const st = S.interview_step ?? 0, done = st >= 11;
+  const seg = Array.from({length:10}, (_,i)=>'<span class="istep' + (i < Math.min(st,10) ? ' on' : '') + '"></span>').join('');
+  const title = done ? 'Entretien terminé · analyse livrée' : (st >= 10 ? 'Analyse complète en préparation' : 'Question ' + Math.min(st + 1, 10) + ' / 10');
+  return '<div class="card"><div class="eyebrow">Entretien structuré</div><b style="font-size:16px">' + esc(title) + '</b>' +
+    '<div class="muted small" style="margin:4px 0 2px">' + esc(done ? 'HAL 9000 a livré son analyse : qui vous êtes, votre marché, ce que votre projet coûterait sans nous, et ce que vous pouvez faire gratuitement. Continuez à affiner librement.' : '10 questions, chacune avec un QCM pour affiner. À la 10e, HAL 9000 livre votre analyse complète : votre marché, ce que votre projet coûterait sans nous, la concurrence, et ce que vous pouvez faire gratuitement.') + '</div>' +
+    '<div class="isteps">' + seg + '</div></div>';
+}
+
 function renderRadio() {
   const f = focusDomain(), sc = S.scores || {}, ins = S.insights || {}, hasSc = Object.keys(sc).length > 0;
   const dims = Object.entries(DIMS).map(([k, l]) => { const s = sc[k]; return `<div class="dimrow"><div class="t"><b>${esc(l)}</b><span>${s ? s.score : '—'}</span></div><div class="bar"><i style="width:${s ? s.score : 0}%"></i></div><small>${s ? 'Fiabilité ' + s.confidence + ' %' + (s.evidence ? ' · ' + esc(s.evidence) : '') : 'Pas encore assez d’éléments'}</small></div>`; }).join('');
@@ -1428,6 +1548,7 @@ function renderRadio() {
       ${hasSc ? '' : '<p class="muted small" style="text-align:center;margin:0">Le graphique se dessine dès vos premières réponses.</p>'}
       <div style="margin-top:6px">${dims}</div>
       <p class="disc">Ces scores sont des indicateurs pédagogiques déduits de vos réponses, pas un diagnostic. Plus vous donnez d’exemples concrets, plus ils deviennent fiables.</p></div>
+    ${interviewHtml()}
     ${insHtml ? `<div class="card">${insHtml}</div>` : ''}
     ${oppHtml(ins.opportunite || {})}
     <div class="card"><div class="eyebrow">Couverture de l’entretien</div><div style="margin-top:6px">${dom}</div></div>
@@ -1454,12 +1575,700 @@ function renderCours() {
     <button class="btn primary block" data-open="${esc(c.id)}">${mine[c.id] ? 'Reprendre le cours' : 'Ouvrir le cours interactif'}</button></article>`).join('');
   $('#sp-cours').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="eyebrow">Cours pour vous</div><b style="font-size:16px">Tutoriels de A à Z</b></div><button class="btn sm ghost" id="refresh-c" ${coursesLoading ? 'disabled' : ''}>Actualiser</button></div>
     <p class="muted small" style="margin:6px 0 14px">Chaque cours est un tutoriel pratique : vous voulez faire quelque chose → HAL 9000 vous guide étape par étape jusqu’à ce que ce soit installé et fonctionnel. Posez-lui toutes vos questions en route.</p>${body}
+ 
+ 
+ 
+ 
+<
+d
+i
+v
+ 
+s
+t
+y
+l
+e
+=
+"
+m
+a
+r
+g
+i
+n
+-
+t
+o
+p
+:
+1
+4
+p
+x
+;
+b
+o
+r
+d
+e
+r
+-
+t
+o
+p
+:
+1
+p
+x
+ 
+s
+o
+l
+i
+d
+ 
+v
+a
+r
+(
+-
+-
+l
+i
+n
+e
+)
+;
+p
+a
+d
+d
+i
+n
+g
+-
+t
+o
+p
+:
+1
+2
+p
+x
+"
+>
+<
+b
+u
+t
+t
+o
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+b
+t
+n
+ 
+s
+m
+"
+ 
+i
+d
+=
+"
+f
+b
+-
+c
+o
+u
+r
+s
+e
+"
+>
+D
+o
+n
+n
+e
+r
+ 
+m
+o
+n
+ 
+a
+v
+i
+s
+ 
+g
+l
+o
+b
+a
+l
+ 
+s
+u
+r
+ 
+l
+e
+s
+ 
+c
+o
+u
+r
+s
+<
+/
+b
+u
+t
+t
+o
+n
+>
+
+
+ 
+ 
+ 
+ 
+<
+d
+i
+v
+ 
+i
+d
+=
+"
+f
+b
+-
+c
+"
+ 
+c
+l
+a
+s
+s
+=
+"
+h
+i
+d
+d
+e
+n
+"
+ 
+s
+t
+y
+l
+e
+=
+"
+m
+a
+r
+g
+i
+n
+-
+t
+o
+p
+:
+1
+0
+p
+x
+"
+>
+<
+d
+i
+v
+ 
+c
+l
+a
+s
+s
+=
+"
+f
+i
+e
+l
+d
+"
+>
+<
+l
+a
+b
+e
+l
+>
+V
+o
+t
+r
+e
+ 
+a
+v
+i
+s
+ 
+g
+l
+o
+b
+a
+l
+ 
+—
+ 
+H
+A
+L
+ 
+9
+0
+0
+0
+ 
+r
+e
+f
+o
+n
+d
+r
+a
+ 
+t
+o
+u
+t
+<
+/
+l
+a
+b
+e
+l
+>
+<
+t
+e
+x
+t
+a
+r
+e
+a
+ 
+i
+d
+=
+"
+f
+b
+-
+c
+-
+t
+"
+ 
+s
+t
+y
+l
+e
+=
+"
+m
+i
+n
+-
+h
+e
+i
+g
+h
+t
+:
+8
+0
+p
+x
+"
+ 
+p
+l
+a
+c
+e
+h
+o
+l
+d
+e
+r
+=
+"
+e
+x
+.
+ 
+p
+l
+u
+s
+ 
+c
+o
+u
+r
+t
+s
+,
+ 
+p
+l
+u
+s
+ 
+c
+o
+n
+c
+r
+e
+t
+s
+,
+ 
+o
+r
+i
+e
+n
+t
+é
+s
+ 
+T
+i
+k
+T
+o
+k
+,
+ 
+d
+u
+ 
+c
+o
+d
+e
+ 
+d
+è
+s
+ 
+l
+e
+ 
+p
+r
+e
+m
+i
+e
+r
+ 
+c
+h
+a
+p
+i
+t
+r
+e
+…
+"
+>
+<
+/
+t
+e
+x
+t
+a
+r
+e
+a
+>
+<
+/
+d
+i
+v
+>
+<
+b
+u
+t
+t
+o
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+b
+t
+n
+ 
+p
+r
+i
+m
+a
+r
+y
+ 
+s
+m
+"
+ 
+i
+d
+=
+"
+f
+b
+-
+c
+-
+g
+o
+"
+>
+H
+A
+L
+ 
+9
+0
+0
+0
+,
+ 
+r
+e
+f
+a
+i
+t
+ 
+t
+o
+u
+t
+ 
+s
+e
+l
+o
+n
+ 
+c
+e
+t
+ 
+a
+v
+i
+s
+<
+/
+b
+u
+t
+t
+o
+n
+>
+<
+/
+d
+i
+v
+>
+<
+/
+d
+i
+v
+>
+
+
+ 
+ 
+ 
+ 
+<
+d
+i
+v
+ 
+s
+t
+y
+l
+e
+=
+"
+m
+a
+r
+g
+i
+n
+-
+t
+o
+p
+:
+1
+4
+p
+x
+;
+b
+o
+r
+d
+e
+r
+-
+t
+o
+p
+:
+1
+p
+x
+ 
+s
+o
+l
+i
+d
+ 
+v
+a
+r
+(
+-
+-
+l
+i
+n
+e
+)
+;
+p
+a
+d
+d
+i
+n
+g
+-
+t
+o
+p
+:
+1
+2
+p
+x
+"
+>
+<
+b
+u
+t
+t
+o
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+b
+t
+n
+ 
+s
+m
+"
+ 
+i
+d
+=
+"
+a
+s
+k
+-
+c
+o
+u
+r
+s
+e
+"
+>
     <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><button class="btn sm" id="ask-course">Demander un cours précis</button>
     <div id="ask-c" class="hidden" style="margin-top:10px"><div class="field"><label>Titre ou sujet du cours</label><input id="ask-c-t" placeholder="ex. Créer ma boutique en ligne"></div><div class="field"><label>Votre but exact (optionnel)</label><textarea id="ask-c-g" style="min-height:70px" placeholder="Ce que vous voulez savoir faire à la fin"></textarea></div><button class="btn primary sm" id="ask-c-go">HAL 9000, écris ce cours</button></div></div></div>`;
   $$('[data-open]').forEach(b => b.onclick = () => openCourse(b.dataset.open));
   const r = $('#refresh-c'); if (r) r.onclick = () => loadCourses(true);
   const a = $('#ask-course'); if (a) a.onclick = () => { $('#ask-c').classList.toggle('hidden'); $('#ask-c-t').focus(); };
   const ag = $('#ask-c-go'); if (ag) ag.onclick = requestCourse;
+  const fb = $('#fb-course'); if (fb) fb.onclick = () => { $('#fb-c').classList.toggle('hidden'); $('#fb-c-t').focus(); };
+  const fg = $('#fb-c-go'); if (fg) fg.onclick = courseFeedback;
 }
 async function requestCourse() {
   const t = $('#ask-c-t').value.trim(), g = $('#ask-c-g').value.trim();
@@ -1469,6 +2278,14 @@ async function requestCourse() {
   catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = 'HAL 9000, écris ce cours'; }
 }
+async function courseFeedback() {
+  const v = ($('#fb-c-t') || {}).value || ''; if (!v.trim()) { toast('Écrivez votre avis global'); return; }
+  const b = $('#fb-c-go'); b.disabled = true; b.textContent = 'HAL 9000 refond vos cours…';
+  try { const r = await api('course_feedback', {feedback: v}); S = r.state; renderCours(); if (r.warn) toast(r.warn); else toast('Vos cours ont été refondus selon votre avis'); }
+  catch (e) { toast(e.message); }
+  finally { b.disabled = false; b.textContent = 'HAL 9000, refait tout selon cet avis'; }
+}
+
 async function loadCourses(manual) {
   if (coursesLoading) return; coursesLoading = true; renderCours();
   try {
